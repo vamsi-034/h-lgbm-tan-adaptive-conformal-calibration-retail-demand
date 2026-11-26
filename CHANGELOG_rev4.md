@@ -53,3 +53,18 @@ All single-split checks completed with `exit=0`, `finite_ok=True`, and exact `te
   - `MASE = 1.051 ± 0.043`, `RMSSE = 0.938 ± 0.047`, `SPL = 0.349 ± 0.014`, `CRPS = 0.584 ± 0.030`, `MIS = 4.362 ± 0.234`, `MIS_a010 = 6.103 ± 0.464`, `Cov(all) = 0.811 ± 0.082`, `Cov(occ) = 0.701 ± 0.026`, `Cov(tail) = 0.527 ± 0.066`, `Shortfall(tail) = 2.932 ± 0.291`, `finite_ok = True` (all 15 runs).
 - **TFT — Car Parts (`results/rev4/tft_carparts_results.csv`, 15 runs, `81.2–91.1s` train, `1.3–1.9s` infer per run, zero divergence retries):**
   - `MASE = 0.519 ± 0.056`, `RMSSE = 0.670 ± 0.038`, `SPL = 0.189 ± 0.016`, `CRPS = 0.372 ± 0.041`, `MIS = 3.018 ± 0.271`, `MIS_a010 = 4.435 ± 0.473`, `Cov(all) = 0.749 ± 0.099`, `Cov(occ) = 0.558 ± 0.072`, `Cov(tail) = 0.136 ± 0.059`, `Shortfall(tail) = 2.507 ± 0.099`, `finite_ok = True` (all 15 runs).
+
+  (Precise 3-decimal `Cov(occ)` on TFT M5 is `0.700 ± 0.026`.)
+
+## Step 4 — UCI MIS ($\alpha_m = 0.20$) Re-runs (`results/rev4/{deepar,tft}_uci_results.csv`, GPU)
+
+- **DeepAR — UCI (`15` runs, `163.5 ± 68.3s` train, `4.4 ± 2.1s` infer, zero retries, `all finite`):**
+  - `MASE = 0.958 ± 0.081`, `SPL = 0.426 ± 0.040`, `CRPS = 24.80 ± 1.49`, **`MIS (αₘ=0.20) = 232.32 ± 14.25`**, `MIS_a010 = 435.53 ± 30.55`, `Cov(all) = 0.810 ± 0.042`, `Cov(occ) = 0.539 ± 0.072`. Matches `results/deepar_uci_results.csv` (`MASE = 0.959`, `SPL = 0.431`, `MIS_a010 = 438.46`, `Cov(all) = 0.829`).
+- **TFT — UCI (`15` runs, GPU, `102.5 ± 4.8s` train, `0.36 ± 0.02s` infer, zero retries, `all finite`):**
+  - `MASE = 0.965 ± 0.082`, `SPL = 0.430 ± 0.041`, `CRPS = 25.03 ± 1.38`, **`MIS (αₘ=0.20) = 234.76 ± 13.22`**, `MIS_a010 = 440.74 ± 28.81`, `Cov(all) = 0.623 ± 0.125`, `Cov(occ) = 0.546 ± 0.039`. Matches `results/tft_uci_results.csv` (`MASE = 0.974`, `SPL = 0.418`, `MIS_a010 = 446.26`, `Cov(all) = 0.630`) within seed noise.
+
+## Step 5 — Final Report Generation (`code/rev4_build_reports.py`)
+
+- Built `results/rev4/TABLES_DEEPAR_TFT.md` (Tables 6, 7, 8, upper-tail coverage/shortfall, GPU runtime summary, and Table 3 UCI `MIS` at $\alpha_m = 0.20$ with `ddof = 0`).
+- Built `results/rev4/FINDINGS_rev4.md` (under half a page) summarizing benchmark rankings across M5, Car Parts, and UCI plus the DeepAR Negative Binomial autoregressive rollout divergence diagnostic.
+- Verified `results/v1_submission/`, `results/rev2/`, `results/rev3/`, and all `.docx` files remain untouched.
