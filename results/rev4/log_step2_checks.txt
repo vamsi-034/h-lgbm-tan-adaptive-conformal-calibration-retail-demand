@@ -1,0 +1,1013 @@
+﻿
+=== CHECK deepar_baseline.py --dataset uci --accelerator gpu ===
+python.exe : C:\Users\asus\venv_gpu\Lib\site-packages\gluonts\json.py:102: UserWarning: Using `json`-module for 
+json-handling. Consider installing one of `orjson`, `ujson` to speed up serialization and deserialization.
+At line:27 char:5
++     & $PY -u $script --dataset $ds --origins 0 --seed-list 42 --accel ...
++     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (C:\Users\asus\v...eserialization.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  warnings.warn(
+[UCI] Loading cached data from C:\Users\asus\.gemini\antigravity\scratch\github_repo\data\uci_online_retail_processed.csv
+
+--- DEEPAR | uci | Origin 1/3 | Seed 42 ---
+  [INFO] train_ds origin=0: no NaN/Inf in dataset entries
+  [INFO] test_ds origin=0: no NaN/Inf in dataset entries
+GPU available: True (cuda), used: True
+TPU available: False, using: 0 TPU cores
+💡 Tip: For seamless cloud logging and experiment tracking, try installing 
+[litlogger](https://pypi.org/project/litlogger/) to enable LitLogger, which logs metrics and artifacts automatically 
+to the Lightning Experiments platform.
+LOCAL_RANK: 0 - CUDA_VISIBLE_DEVICES: [0]
+
+  | Name  | Type        | Params | Mode  | FLOPs | In sizes                                                         | 
+Out sizes   
+-----------------------------------------------------------------------------------------------------------------------
+-----------------
+0 | model | DeepARModel | 25.8 K | train | 1.4 M | [[1, 1], [1, 1], [1, 1182, 4], [1, 1182], [1, 1182], [1, 90, 4]] | 
+[1, 100, 90]
+-----------------------------------------------------------------------------------------------------------------------
+-----------------
+25.8 K    Trainable params
+0         Non-trainable params
+25.8 K    Total params
+0.103     Total estimated model params size (MB)
+10        Modules in train mode
+0         Modules in eval mode
+1.4 M     Total Flops
+Epoch 0, global step 50: 'train_loss' reached 61.67737 (best 61.67737), saving model to 'C:\\Users\\asus\\.gemini\\anti
+gravity\\scratch\\github_repo\\code\\lightning_logs\\rev4_deepar_uci_o0_s42\\lightning_logs\\version_0\\checkpoints\\ep
+och=0-step=50.ckpt' as top 1
+Epoch 1, global step 100: 'train_loss' reached 45.29818 (best 45.29818), saving model to 'C:\\Users\\asus\\.gemini\\ant
+igravity\\scratch\\github_repo\\code\\lightning_logs\\rev4_deepar_uci_o0_s42\\lightning_logs\\version_0\\checkpoints\\e
+poch=1-step=100.ckpt' as top 1
+Epoch 2, global step 150: 'train_loss' reached 45.11533 (best 45.11533), saving model to 'C:\\Users\\asus\\.gemini\\ant
+igravity\\scratch\\github_repo\\code\\lightning_logs\\rev4_deepar_uci_o0_s42\\lightning_logs\\version_0\\checkpoints\\e
+poch=2-step=150.ckpt' as top 1
+Epoch 3, global step 200: 'train_loss' reached 38.88131 (best 38.88131), saving model to 'C:\\Users\\asus\\.gemini\\ant
+igravity\\scratch\\github_repo\\code\\lightning_logs\\rev4_deepar_uci_o0_s42\\lightning_logs\\version_0\\checkpoints\\e
+poch=3-step=200.ckpt' as top 1
+Epoch 4, global step 250: 'train_loss' was not in top 1
+Epoch 5, global step 300: 'train_loss' reached 38.64039 (best 38.64039), saving model to 'C:\\Users\\asus\\.gemini\\ant
+igravity\\scratch\\github_repo\\code\\lightning_logs\\rev4_deepar_uci_o0_s42\\lightning_logs\\version_0\\checkpoints\\e
+poch=5-step=300.ckpt' as top 1
+Epoch 6, global step 350: 'train_loss' reached 31.07948 (best 31.07948), saving model to 'C:\\Users\\asus\\.gemini\\ant
+igravity\\scratch\\github_repo\\code\\lightning_logs\\rev4_deepar_uci_o0_s42\\lightning_logs\\version_0\\checkpoints\\e
+poch=6-step=350.ckpt' as top 1
+Epoch 7, global step 400: 'train_loss' was not in top 1
+Epoch 8, global step 450: 'train_loss' was not in top 1
+Epoch 9, global step 500: 'train_loss' reached 24.10486 (best 24.10486), saving model to 'C:\\Users\\asus\\.gemini\\ant
+igravity\\scratch\\github_repo\\code\\lightning_logs\\rev4_deepar_uci_o0_s42\\lightning_logs\\version_0\\checkpoints\\e
+poch=9-step=500.ckpt' as top 1
+Epoch 10, global step 550: 'train_loss' was not in top 1
+Epoch 11, global step 600: 'train_loss' reached 23.58869 (best 23.58869), saving model to 'C:\\Users\\asus\\.gemini\\an
+tigravity\\scratch\\github_repo\\code\\lightning_logs\\rev4_deepar_uci_o0_s42\\lightning_logs\\version_0\\checkpoints\\
+epoch=11-step=600.ckpt' as top 1
+Epoch 12, global step 650: 'train_loss' was not in top 1
+Epoch 13, global step 700: 'train_loss' was not in top 1
+Epoch 14, global step 750: 'train_loss' was not in top 1
+Epoch 15, global step 800: 'train_loss' reached 20.91517 (best 20.91517), saving model to 'C:\\Users\\asus\\.gemini\\an
+tigravity\\scratch\\github_repo\\code\\lightning_logs\\rev4_deepar_uci_o0_s42\\lightning_logs\\version_0\\checkpoints\\
+epoch=15-step=800.ckpt' as top 1
+Epoch 16, global step 850: 'train_loss' was not in top 1
+Epoch 17, global step 900: 'train_loss' was not in top 1
+Epoch 18, global step 950: 'train_loss' was not in top 1
+Epoch 19, global step 1000: 'train_loss' reached 17.32461 (best 17.32461), saving model to 'C:\\Users\\asus\\.gemini\\a
+ntigravity\\scratch\\github_repo\\code\\lightning_logs\\rev4_deepar_uci_o0_s42\\lightning_logs\\version_0\\checkpoints\
+\epoch=19-step=1000.ckpt' as top 1
+Epoch 20, global step 1050: 'train_loss' reached 15.45157 (best 15.45157), saving model to 'C:\\Users\\asus\\.gemini\\a
+ntigravity\\scratch\\github_repo\\code\\lightning_logs\\rev4_deepar_uci_o0_s42\\lightning_logs\\version_0\\checkpoints\
+\epoch=20-step=1050.ckpt' as top 1
+Epoch 21, global step 1100: 'train_loss' was not in top 1
+Epoch 22, global step 1150: 'train_loss' reached 13.93756 (best 13.93756), saving model to 'C:\\Users\\asus\\.gemini\\a
+ntigravity\\scratch\\github_repo\\code\\lightning_logs\\rev4_deepar_uci_o0_s42\\lightning_logs\\version_0\\checkpoints\
+\epoch=22-step=1150.ckpt' as top 1
+Epoch 23, global step 1200: 'train_loss' reached 12.26456 (best 12.26456), saving model to 'C:\\Users\\asus\\.gemini\\a
+ntigravity\\scratch\\github_repo\\code\\lightning_logs\\rev4_deepar_uci_o0_s42\\lightning_logs\\version_0\\checkpoints\
+\epoch=23-step=1200.ckpt' as top 1
+Epoch 24, global step 1250: 'train_loss' was not in top 1
+Epoch 25, global step 1300: 'train_loss' reached 9.59219 (best 9.59219), saving model to 'C:\\Users\\asus\\.gemini\\ant
+igravity\\scratch\\github_repo\\code\\lightning_logs\\rev4_deepar_uci_o0_s42\\lightning_logs\\version_0\\checkpoints\\e
+poch=25-step=1300.ckpt' as top 1
+Epoch 26, global step 1350: 'train_loss' reached 8.06906 (best 8.06906), saving model to 'C:\\Users\\asus\\.gemini\\ant
+igravity\\scratch\\github_repo\\code\\lightning_logs\\rev4_deepar_uci_o0_s42\\lightning_logs\\version_0\\checkpoints\\e
+poch=26-step=1350.ckpt' as top 1
+Epoch 27, global step 1400: 'train_loss' reached 6.84056 (best 6.84056), saving model to 'C:\\Users\\asus\\.gemini\\ant
+igravity\\scratch\\github_repo\\code\\lightning_logs\\rev4_deepar_uci_o0_s42\\lightning_logs\\version_0\\checkpoints\\e
+poch=27-step=1400.ckpt' as top 1
+Epoch 28, global step 1450: 'train_loss' reached 6.05307 (best 6.05307), saving model to 'C:\\Users\\asus\\.gemini\\ant
+igravity\\scratch\\github_repo\\code\\lightning_logs\\rev4_deepar_uci_o0_s42\\lightning_logs\\version_0\\checkpoints\\e
+poch=28-step=1450.ckpt' as top 1
+Epoch 29, global step 1500: 'train_loss' reached 5.16339 (best 5.16339), saving model to 'C:\\Users\\asus\\.gemini\\ant
+igravity\\scratch\\github_repo\\code\\lightning_logs\\rev4_deepar_uci_o0_s42\\lightning_logs\\version_0\\checkpoints\\e
+poch=29-step=1500.ckpt' as top 1
+Epoch 30, global step 1550: 'train_loss' reached 3.89174 (best 3.89174), saving model to 'C:\\Users\\asus\\.gemini\\ant
+igravity\\scratch\\github_repo\\code\\lightning_logs\\rev4_deepar_uci_o0_s42\\lightning_logs\\version_0\\checkpoints\\e
+poch=30-step=1550.ckpt' as top 1
+Epoch 31, global step 1600: 'train_loss' reached 3.06854 (best 3.06854), saving model to 'C:\\Users\\asus\\.gemini\\ant
+igravity\\scratch\\github_repo\\code\\lightning_logs\\rev4_deepar_uci_o0_s42\\lightning_logs\\version_0\\checkpoints\\e
+poch=31-step=1600.ckpt' as top 1
+Epoch 32, global step 1650: 'train_loss' reached 2.35154 (best 2.35154), saving model to 'C:\\Users\\asus\\.gemini\\ant
+igravity\\scratch\\github_repo\\code\\lightning_logs\\rev4_deepar_uci_o0_s42\\lightning_logs\\version_0\\checkpoints\\e
+poch=32-step=1650.ckpt' as top 1
+Epoch 33, global step 1700: 'train_loss' reached 1.84841 (best 1.84841), saving model to 'C:\\Users\\asus\\.gemini\\ant
+igravity\\scratch\\github_repo\\code\\lightning_logs\\rev4_deepar_uci_o0_s42\\lightning_logs\\version_0\\checkpoints\\e
+poch=33-step=1700.ckpt' as top 1
+Epoch 34, global step 1750: 'train_loss' reached 1.54915 (best 1.54915), saving model to 'C:\\Users\\asus\\.gemini\\ant
+igravity\\scratch\\github_repo\\code\\lightning_logs\\rev4_deepar_uci_o0_s42\\lightning_logs\\version_0\\checkpoints\\e
+poch=34-step=1750.ckpt' as top 1
+Epoch 35, global step 1800: 'train_loss' reached 1.39808 (best 1.39808), saving model to 'C:\\Users\\asus\\.gemini\\ant
+igravity\\scratch\\github_repo\\code\\lightning_logs\\rev4_deepar_uci_o0_s42\\lightning_logs\\version_0\\checkpoints\\e
+poch=35-step=1800.ckpt' as top 1
+Epoch 36, global step 1850: 'train_loss' reached 1.30290 (best 1.30290), saving model to 'C:\\Users\\asus\\.gemini\\ant
+igravity\\scratch\\github_repo\\code\\lightning_logs\\rev4_deepar_uci_o0_s42\\lightning_logs\\version_0\\checkpoints\\e
+poch=36-step=1850.ckpt' as top 1
+Epoch 37, global step 1900: 'train_loss' reached 1.22038 (best 1.22038), saving model to 'C:\\Users\\asus\\.gemini\\ant
+igravity\\scratch\\github_repo\\code\\lightning_logs\\rev4_deepar_uci_o0_s42\\lightning_logs\\version_0\\checkpoints\\e
+poch=37-step=1900.ckpt' as top 1
+Epoch 38, global step 1950: 'train_loss' reached 1.19344 (best 1.19344), saving model to 'C:\\Users\\asus\\.gemini\\ant
+igravity\\scratch\\github_repo\\code\\lightning_logs\\rev4_deepar_uci_o0_s42\\lightning_logs\\version_0\\checkpoints\\e
+poch=38-step=1950.ckpt' as top 1
+Epoch 39, global step 2000: 'train_loss' reached 1.16994 (best 1.16994), saving model to 'C:\\Users\\asus\\.gemini\\ant
+igravity\\scratch\\github_repo\\code\\lightning_logs\\rev4_deepar_uci_o0_s42\\lightning_logs\\version_0\\checkpoints\\e
+poch=39-step=2000.ckpt' as top 1
+Epoch 40, global step 2050: 'train_loss' reached 1.11148 (best 1.11148), saving model to 'C:\\Users\\asus\\.gemini\\ant
+igravity\\scratch\\github_repo\\code\\lightning_logs\\rev4_deepar_uci_o0_s42\\lightning_logs\\version_0\\checkpoints\\e
+poch=40-step=2050.ckpt' as top 1
+Epoch 41, global step 2100: 'train_loss' was not in top 1
+Epoch 42, global step 2150: 'train_loss' reached 1.09475 (best 1.09475), saving model to 'C:\\Users\\asus\\.gemini\\ant
+igravity\\scratch\\github_repo\\code\\lightning_logs\\rev4_deepar_uci_o0_s42\\lightning_logs\\version_0\\checkpoints\\e
+poch=42-step=2150.ckpt' as top 1
+Epoch 43, global step 2200: 'train_loss' reached 1.08198 (best 1.08198), saving model to 'C:\\Users\\asus\\.gemini\\ant
+igravity\\scratch\\github_repo\\code\\lightning_logs\\rev4_deepar_uci_o0_s42\\lightning_logs\\version_0\\checkpoints\\e
+poch=43-step=2200.ckpt' as top 1
+Epoch 44, global step 2250: 'train_loss' reached 1.07486 (best 1.07486), saving model to 'C:\\Users\\asus\\.gemini\\ant
+igravity\\scratch\\github_repo\\code\\lightning_logs\\rev4_deepar_uci_o0_s42\\lightning_logs\\version_0\\checkpoints\\e
+poch=44-step=2250.ckpt' as top 1
+Epoch 45, global step 2300: 'train_loss' reached 1.06999 (best 1.06999), saving model to 'C:\\Users\\asus\\.gemini\\ant
+igravity\\scratch\\github_repo\\code\\lightning_logs\\rev4_deepar_uci_o0_s42\\lightning_logs\\version_0\\checkpoints\\e
+poch=45-step=2300.ckpt' as top 1
+Epoch 46, global step 2350: 'train_loss' was not in top 1
+Epoch 47, global step 2400: 'train_loss' reached 1.04582 (best 1.04582), saving model to 'C:\\Users\\asus\\.gemini\\ant
+igravity\\scratch\\github_repo\\code\\lightning_logs\\rev4_deepar_uci_o0_s42\\lightning_logs\\version_0\\checkpoints\\e
+poch=47-step=2400.ckpt' as top 1
+Epoch 48, global step 2450: 'train_loss' was not in top 1
+Epoch 49, global step 2500: 'train_loss' was not in top 1
+Epoch 50, global step 2550: 'train_loss' was not in top 1
+Epoch 51, global step 2600: 'train_loss' was not in top 1
+Epoch 52, global step 2650: 'train_loss' was not in top 1
+Epoch 53, global step 2700: 'train_loss' was not in top 1
+Epoch 54, global step 2750: 'train_loss' was not in top 1
+Epoch 55, global step 2800: 'train_loss' was not in top 1
+Epoch 56, global step 2850: 'train_loss' reached 1.01809 (best 1.01809), saving model to 'C:\\Users\\asus\\.gemini\\ant
+igravity\\scratch\\github_repo\\code\\lightning_logs\\rev4_deepar_uci_o0_s42\\lightning_logs\\version_0\\checkpoints\\e
+poch=56-step=2850.ckpt' as top 1
+Epoch 57, global step 2900: 'train_loss' was not in top 1
+Epoch 58, global step 2950: 'train_loss' was not in top 1
+Epoch 59, global step 3000: 'train_loss' was not in top 1
+Epoch 60, global step 3050: 'train_loss' was not in top 1
+Epoch 61, global step 3100: 'train_loss' was not in top 1
+Epoch 62, global step 3150: 'train_loss' was not in top 1
+Epoch 63, global step 3200: 'train_loss' was not in top 1
+Epoch 64, global step 3250: 'train_loss' was not in top 1
+Epoch 65, global step 3300: 'train_loss' was not in top 1
+Epoch 66, global step 3350: 'train_loss' was not in top 1
+Epoch 67, global step 3400: 'train_loss' was not in top 1
+Epoch 68, global step 3450: 'train_loss' was not in top 1
+Epoch 69, global step 3500: 'train_loss' was not in top 1
+Epoch 70, global step 3550: 'train_loss' was not in top 1
+Epoch 71, global step 3600: 'train_loss' was not in top 1
+Epoch 72, global step 3650: 'train_loss' was not in top 1
+Epoch 73, global step 3700: 'train_loss' was not in top 1
+Epoch 74, global step 3750: 'train_loss' reached 0.97455 (best 0.97455), saving model to 'C:\\Users\\asus\\.gemini\\ant
+igravity\\scratch\\github_repo\\code\\lightning_logs\\rev4_deepar_uci_o0_s42\\lightning_logs\\version_0\\checkpoints\\e
+poch=74-step=3750.ckpt' as top 1
+Epoch 75, global step 3800: 'train_loss' was not in top 1
+Epoch 76, global step 3850: 'train_loss' was not in top 1
+Epoch 77, global step 3900: 'train_loss' was not in top 1
+Epoch 78, global step 3950: 'train_loss' was not in top 1
+Epoch 79, global step 4000: 'train_loss' was not in top 1
+Epoch 80, global step 4050: 'train_loss' was not in top 1
+Epoch 81, global step 4100: 'train_loss' was not in top 1
+Epoch 82, global step 4150: 'train_loss' was not in top 1
+Epoch 83, global step 4200: 'train_loss' was not in top 1
+Epoch 84, global step 4250: 'train_loss' was not in top 1
+Epoch 85, global step 4300: 'train_loss' was not in top 1
+Epoch 86, global step 4350: 'train_loss' was not in top 1
+Epoch 87, global step 4400: 'train_loss' was not in top 1
+Epoch 88, global step 4450: 'train_loss' was not in top 1
+Epoch 89, global step 4500: 'train_loss' was not in top 1
+Epoch 90, global step 4550: 'train_loss' was not in top 1
+Epoch 91, global step 4600: 'train_loss' was not in top 1
+Epoch 92, global step 4650: 'train_loss' was not in top 1
+Epoch 93, global step 4700: 'train_loss' was not in top 1
+Epoch 94, global step 4750: 'train_loss' was not in top 1
+Epoch 95, global step 4800: 'train_loss' was not in top 1
+Epoch 96, global step 4850: 'train_loss' was not in top 1
+Epoch 97, global step 4900: 'train_loss' was not in top 1
+Epoch 98, global step 4950: 'train_loss' was not in top 1
+Epoch 99, global step 5000: 'train_loss' was not in top 1
+`Trainer.fit` stopped: `max_epochs=100` reached.
+[deepar:uci] o0 s42 (n_test=18000): MASE=1.0217 SPL=0.4673 CRPS=25.218 MIS=240.43 Cov(all)=0.8449 Cov(occ)=0.5642 Cov(tail)=0.0506 finite=True train=257.3s infer=4.9s
+
+Saved C:\Users\asus\.gemini\antigravity\scratch\github_repo\results\rev4\check_deepar_uci_o0_s42.csv (1 rows)
+
+--- DeepAR Final Results (mean ± ddof=0 sd) ---
+  n_test          : 18000.0000 ± 0.0000
+  MASE            : 1.0217 ± 0.0000
+  RMSSE           : 0.7431 ± 0.0000
+  SPL             : 0.4673 ± 0.0000
+  CRPS            : 25.2181 ± 0.0000
+  MIS             : 240.4285 ± 0.0000
+  MIS_a010        : 452.3546 ± 0.0000
+  SPEC            : 247.7291 ± 0.0000
+  Cov(all)        : 0.8449 ± 0.0000
+  Cov(occ)        : 0.5642 ± 0.0000
+  Cov(tail)       : 0.0506 ± 0.0000
+  Shortfall(tail) : 510.4049 ± 0.0000
+  n_tail          : 652.0000 ± 0.0000
+  train_time      : 257.3476 ± 0.0000
+  infer_time      : 4.8905 ± 0.0000
+=== EXIT=0 WALL=292.5053434s ===
+=== CHECK deepar_baseline.py --dataset carparts --accelerator gpu ===
+python.exe : C:\Users\asus\venv_gpu\Lib\site-packages\gluonts\json.py:102: UserWarning: Using `json`-module for 
+json-handling. Consider installing one of `orjson`, `ujson` to speed up serialization and deserialization.
+At line:27 char:5
++     & $PY -u $script --dataset $ds --origins 0 --seed-list 42 --accel ...
++     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (C:\Users\asus\v...eserialization.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  warnings.warn(
+[load_carparts] Loaded all 1046 series from carparts_snyder1046.csv (no zero-rate filter; 758 of 1046 series have >50% zeros).
+
+--- DEEPAR | carparts | Origin 1/3 | Seed 42 ---
+  [INFO] train_ds origin=0: no NaN/Inf in dataset entries
+  [INFO] test_ds origin=0: no NaN/Inf in dataset entries
+GPU available: True (cuda), used: True
+TPU available: False, using: 0 TPU cores
+💡 Tip: For seamless cloud logging and experiment tracking, try installing 
+[litlogger](https://pypi.org/project/litlogger/) to enable LitLogger, which logs metrics and artifacts automatically 
+to the Lightning Experiments platform.
+LOCAL_RANK: 0 - CUDA_VISIBLE_DEVICES: [0]
+
+  | Name  | Type        | Params | Mode  | FLOPs  | In sizes                                                  | Out 
+sizes  
+-----------------------------------------------------------------------------------------------------------------------
+----------
+0 | model | DeepARModel | 23.3 K | train | 81.0 K | [[1, 1], [1, 1], [1, 42, 2], [1, 42], [1, 42], [1, 6, 2]] | [1, 
+100, 6]
+-----------------------------------------------------------------------------------------------------------------------
+----------
+23.3 K    Trainable params
+0         Non-trainable params
+23.3 K    Total params
+0.093     Total estimated model params size (MB)
+10        Modules in train mode
+0         Modules in eval mode
+81.0 K    Total Flops
+Epoch 0, global step 50: 'train_loss' reached 1.79533 (best 1.79533), saving model to 'C:\\Users\\asus\\.gemini\\antigr
+avity\\scratch\\github_repo\\code\\lightning_logs\\rev4_deepar_carparts_o0_s42\\lightning_logs\\version_0\\checkpoints\
+\epoch=0-step=50.ckpt' as top 1
+Epoch 1, global step 100: 'train_loss' was not in top 1
+Epoch 2, global step 150: 'train_loss' was not in top 1
+Epoch 3, global step 200: 'train_loss' reached 1.69742 (best 1.69742), saving model to 'C:\\Users\\asus\\.gemini\\antig
+ravity\\scratch\\github_repo\\code\\lightning_logs\\rev4_deepar_carparts_o0_s42\\lightning_logs\\version_0\\checkpoints
+\\epoch=3-step=200.ckpt' as top 1
+Epoch 4, global step 250: 'train_loss' reached 1.60719 (best 1.60719), saving model to 'C:\\Users\\asus\\.gemini\\antig
+ravity\\scratch\\github_repo\\code\\lightning_logs\\rev4_deepar_carparts_o0_s42\\lightning_logs\\version_0\\checkpoints
+\\epoch=4-step=250.ckpt' as top 1
+Epoch 5, global step 300: 'train_loss' was not in top 1
+Epoch 6, global step 350: 'train_loss' was not in top 1
+Epoch 7, global step 400: 'train_loss' was not in top 1
+Epoch 8, global step 450: 'train_loss' reached 1.58609 (best 1.58609), saving model to 'C:\\Users\\asus\\.gemini\\antig
+ravity\\scratch\\github_repo\\code\\lightning_logs\\rev4_deepar_carparts_o0_s42\\lightning_logs\\version_0\\checkpoints
+\\epoch=8-step=450.ckpt' as top 1
+Epoch 9, global step 500: 'train_loss' reached 1.45796 (best 1.45796), saving model to 'C:\\Users\\asus\\.gemini\\antig
+ravity\\scratch\\github_repo\\code\\lightning_logs\\rev4_deepar_carparts_o0_s42\\lightning_logs\\version_0\\checkpoints
+\\epoch=9-step=500.ckpt' as top 1
+Epoch 10, global step 550: 'train_loss' was not in top 1
+Epoch 11, global step 600: 'train_loss' was not in top 1
+Epoch 12, global step 650: 'train_loss' was not in top 1
+Epoch 13, global step 700: 'train_loss' reached 1.38988 (best 1.38988), saving model to 'C:\\Users\\asus\\.gemini\\anti
+gravity\\scratch\\github_repo\\code\\lightning_logs\\rev4_deepar_carparts_o0_s42\\lightning_logs\\version_0\\checkpoint
+s\\epoch=13-step=700.ckpt' as top 1
+Epoch 14, global step 750: 'train_loss' was not in top 1
+Epoch 15, global step 800: 'train_loss' was not in top 1
+Epoch 16, global step 850: 'train_loss' was not in top 1
+Epoch 17, global step 900: 'train_loss' reached 1.38952 (best 1.38952), saving model to 'C:\\Users\\asus\\.gemini\\anti
+gravity\\scratch\\github_repo\\code\\lightning_logs\\rev4_deepar_carparts_o0_s42\\lightning_logs\\version_0\\checkpoint
+s\\epoch=17-step=900.ckpt' as top 1
+Epoch 18, global step 950: 'train_loss' was not in top 1
+Epoch 19, global step 1000: 'train_loss' reached 1.37987 (best 1.37987), saving model to 'C:\\Users\\asus\\.gemini\\ant
+igravity\\scratch\\github_repo\\code\\lightning_logs\\rev4_deepar_carparts_o0_s42\\lightning_logs\\version_0\\checkpoin
+ts\\epoch=19-step=1000.ckpt' as top 1
+Epoch 20, global step 1050: 'train_loss' reached 1.34264 (best 1.34264), saving model to 'C:\\Users\\asus\\.gemini\\ant
+igravity\\scratch\\github_repo\\code\\lightning_logs\\rev4_deepar_carparts_o0_s42\\lightning_logs\\version_0\\checkpoin
+ts\\epoch=20-step=1050.ckpt' as top 1
+Epoch 21, global step 1100: 'train_loss' reached 1.32120 (best 1.32120), saving model to 'C:\\Users\\asus\\.gemini\\ant
+igravity\\scratch\\github_repo\\code\\lightning_logs\\rev4_deepar_carparts_o0_s42\\lightning_logs\\version_0\\checkpoin
+ts\\epoch=21-step=1100.ckpt' as top 1
+Epoch 22, global step 1150: 'train_loss' was not in top 1
+Epoch 23, global step 1200: 'train_loss' was not in top 1
+Epoch 24, global step 1250: 'train_loss' reached 1.20510 (best 1.20510), saving model to 'C:\\Users\\asus\\.gemini\\ant
+igravity\\scratch\\github_repo\\code\\lightning_logs\\rev4_deepar_carparts_o0_s42\\lightning_logs\\version_0\\checkpoin
+ts\\epoch=24-step=1250.ckpt' as top 1
+Epoch 25, global step 1300: 'train_loss' was not in top 1
+Epoch 26, global step 1350: 'train_loss' reached 1.18438 (best 1.18438), saving model to 'C:\\Users\\asus\\.gemini\\ant
+igravity\\scratch\\github_repo\\code\\lightning_logs\\rev4_deepar_carparts_o0_s42\\lightning_logs\\version_0\\checkpoin
+ts\\epoch=26-step=1350.ckpt' as top 1
+Epoch 27, global step 1400: 'train_loss' was not in top 1
+Epoch 28, global step 1450: 'train_loss' was not in top 1
+Epoch 29, global step 1500: 'train_loss' was not in top 1
+Epoch 30, global step 1550: 'train_loss' reached 1.18286 (best 1.18286), saving model to 'C:\\Users\\asus\\.gemini\\ant
+igravity\\scratch\\github_repo\\code\\lightning_logs\\rev4_deepar_carparts_o0_s42\\lightning_logs\\version_0\\checkpoin
+ts\\epoch=30-step=1550.ckpt' as top 1
+Epoch 31, global step 1600: 'train_loss' was not in top 1
+Epoch 32, global step 1650: 'train_loss' reached 1.14735 (best 1.14735), saving model to 'C:\\Users\\asus\\.gemini\\ant
+igravity\\scratch\\github_repo\\code\\lightning_logs\\rev4_deepar_carparts_o0_s42\\lightning_logs\\version_0\\checkpoin
+ts\\epoch=32-step=1650.ckpt' as top 1
+Epoch 33, global step 1700: 'train_loss' reached 1.11409 (best 1.11409), saving model to 'C:\\Users\\asus\\.gemini\\ant
+igravity\\scratch\\github_repo\\code\\lightning_logs\\rev4_deepar_carparts_o0_s42\\lightning_logs\\version_0\\checkpoin
+ts\\epoch=33-step=1700.ckpt' as top 1
+Epoch 34, global step 1750: 'train_loss' was not in top 1
+Epoch 35, global step 1800: 'train_loss' reached 1.06763 (best 1.06763), saving model to 'C:\\Users\\asus\\.gemini\\ant
+igravity\\scratch\\github_repo\\code\\lightning_logs\\rev4_deepar_carparts_o0_s42\\lightning_logs\\version_0\\checkpoin
+ts\\epoch=35-step=1800.ckpt' as top 1
+Epoch 36, global step 1850: 'train_loss' was not in top 1
+Epoch 37, global step 1900: 'train_loss' reached 1.05399 (best 1.05399), saving model to 'C:\\Users\\asus\\.gemini\\ant
+igravity\\scratch\\github_repo\\code\\lightning_logs\\rev4_deepar_carparts_o0_s42\\lightning_logs\\version_0\\checkpoin
+ts\\epoch=37-step=1900.ckpt' as top 1
+Epoch 38, global step 1950: 'train_loss' was not in top 1
+Epoch 39, global step 2000: 'train_loss' was not in top 1
+Epoch 40, global step 2050: 'train_loss' was not in top 1
+Epoch 41, global step 2100: 'train_loss' was not in top 1
+Epoch 42, global step 2150: 'train_loss' was not in top 1
+Epoch 43, global step 2200: 'train_loss' was not in top 1
+Epoch 44, global step 2250: 'train_loss' was not in top 1
+Epoch 45, global step 2300: 'train_loss' was not in top 1
+Epoch 46, global step 2350: 'train_loss' was not in top 1
+Epoch 47, global step 2400: 'train_loss' was not in top 1
+Epoch 48, global step 2450: 'train_loss' was not in top 1
+Epoch 49, global step 2500: 'train_loss' was not in top 1
+Epoch 50, global step 2550: 'train_loss' reached 1.03976 (best 1.03976), saving model to 'C:\\Users\\asus\\.gemini\\ant
+igravity\\scratch\\github_repo\\code\\lightning_logs\\rev4_deepar_carparts_o0_s42\\lightning_logs\\version_0\\checkpoin
+ts\\epoch=50-step=2550.ckpt' as top 1
+Epoch 51, global step 2600: 'train_loss' was not in top 1
+Epoch 52, global step 2650: 'train_loss' reached 1.03639 (best 1.03639), saving model to 'C:\\Users\\asus\\.gemini\\ant
+igravity\\scratch\\github_repo\\code\\lightning_logs\\rev4_deepar_carparts_o0_s42\\lightning_logs\\version_0\\checkpoin
+ts\\epoch=52-step=2650.ckpt' as top 1
+Epoch 53, global step 2700: 'train_loss' was not in top 1
+Epoch 54, global step 2750: 'train_loss' was not in top 1
+Epoch 55, global step 2800: 'train_loss' was not in top 1
+Epoch 56, global step 2850: 'train_loss' was not in top 1
+Epoch 57, global step 2900: 'train_loss' was not in top 1
+Epoch 58, global step 2950: 'train_loss' was not in top 1
+Epoch 59, global step 3000: 'train_loss' was not in top 1
+Epoch 60, global step 3050: 'train_loss' was not in top 1
+Epoch 61, global step 3100: 'train_loss' was not in top 1
+Epoch 62, global step 3150: 'train_loss' was not in top 1
+Epoch 63, global step 3200: 'train_loss' was not in top 1
+Epoch 64, global step 3250: 'train_loss' was not in top 1
+Epoch 65, global step 3300: 'train_loss' was not in top 1
+Epoch 66, global step 3350: 'train_loss' was not in top 1
+Epoch 67, global step 3400: 'train_loss' was not in top 1
+Epoch 68, global step 3450: 'train_loss' was not in top 1
+Epoch 69, global step 3500: 'train_loss' was not in top 1
+Epoch 70, global step 3550: 'train_loss' was not in top 1
+Epoch 71, global step 3600: 'train_loss' was not in top 1
+Epoch 72, global step 3650: 'train_loss' was not in top 1
+Epoch 73, global step 3700: 'train_loss' reached 1.03556 (best 1.03556), saving model to 'C:\\Users\\asus\\.gemini\\ant
+igravity\\scratch\\github_repo\\code\\lightning_logs\\rev4_deepar_carparts_o0_s42\\lightning_logs\\version_0\\checkpoin
+ts\\epoch=73-step=3700.ckpt' as top 1
+Epoch 74, global step 3750: 'train_loss' was not in top 1
+Epoch 75, global step 3800: 'train_loss' reached 1.01941 (best 1.01941), saving model to 'C:\\Users\\asus\\.gemini\\ant
+igravity\\scratch\\github_repo\\code\\lightning_logs\\rev4_deepar_carparts_o0_s42\\lightning_logs\\version_0\\checkpoin
+ts\\epoch=75-step=3800.ckpt' as top 1
+Epoch 76, global step 3850: 'train_loss' was not in top 1
+Epoch 77, global step 3900: 'train_loss' was not in top 1
+Epoch 78, global step 3950: 'train_loss' was not in top 1
+Epoch 79, global step 4000: 'train_loss' was not in top 1
+Epoch 80, global step 4050: 'train_loss' was not in top 1
+Epoch 81, global step 4100: 'train_loss' was not in top 1
+Epoch 82, global step 4150: 'train_loss' was not in top 1
+Epoch 83, global step 4200: 'train_loss' was not in top 1
+Epoch 84, global step 4250: 'train_loss' was not in top 1
+Epoch 85, global step 4300: 'train_loss' was not in top 1
+Epoch 86, global step 4350: 'train_loss' was not in top 1
+Epoch 87, global step 4400: 'train_loss' was not in top 1
+Epoch 88, global step 4450: 'train_loss' was not in top 1
+Epoch 89, global step 4500: 'train_loss' was not in top 1
+Epoch 90, global step 4550: 'train_loss' was not in top 1
+Epoch 91, global step 4600: 'train_loss' was not in top 1
+Epoch 92, global step 4650: 'train_loss' was not in top 1
+Epoch 93, global step 4700: 'train_loss' was not in top 1
+Epoch 94, global step 4750: 'train_loss' was not in top 1
+Epoch 95, global step 4800: 'train_loss' was not in top 1
+Epoch 96, global step 4850: 'train_loss' was not in top 1
+Epoch 97, global step 4900: 'train_loss' was not in top 1
+Epoch 98, global step 4950: 'train_loss' was not in top 1
+Epoch 99, global step 5000: 'train_loss' was not in top 1
+`Trainer.fit` stopped: `max_epochs=100` reached.
+[deepar:carparts] o0 s42 (n_test=6276): MASE=6004.3177 SPL=2188.3072 CRPS=4465.577 MIS=36351.82 Cov(all)=0.9197 Cov(occ)=0.7687 Cov(tail)=0.0072 finite=True train=91.2s infer=2.9s
+
+Saved C:\Users\asus\.gemini\antigravity\scratch\github_repo\results\rev4\check_deepar_carparts_o0_s42.csv (1 rows)
+
+--- DeepAR Final Results (mean ± ddof=0 sd) ---
+  n_test          : 6276.0000 ± 0.0000
+  MASE            : 6004.3177 ± 0.0000
+  RMSSE           : 287555.1934 ± 0.0000
+  SPL             : 2188.3072 ± 0.0000
+  CRPS            : 4465.5766 ± 0.0000
+  MIS             : 36351.8201 ± 0.0000
+  MIS_a010        : 38347.7076 ± 0.0000
+  SPEC            : 6130.6055 ± 0.0000
+  Cov(all)        : 0.9197 ± 0.0000
+  Cov(occ)        : 0.7687 ± 0.0000
+  Cov(tail)       : 0.0072 ± 0.0000
+  Shortfall(tail) : 3.3165 ± 0.0000
+  n_tail          : 139.0000 ± 0.0000
+  train_time      : 91.2302 ± 0.0000
+  infer_time      : 2.8613 ± 0.0000
+=== EXIT=0 WALL=120.4149247s ===
+=== CHECK deepar_baseline.py --dataset m5 --accelerator gpu ===
+python.exe : C:\Users\asus\venv_gpu\Lib\site-packages\gluonts\json.py:102: UserWarning: Using `json`-module for 
+json-handling. Consider installing one of `orjson`, `ujson` to speed up serialization and deserialization.
+At line:27 char:5
++     & $PY -u $script --dataset $ds --origins 0 --seed-list 42 --accel ...
++     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (C:\Users\asus\v...eserialization.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  warnings.warn(
+[M5-500] Loading M5 CSVs...
+[M5-500] CSV load: 6.2s
+[M5-500] Computing intermittency in wide format...
+[M5-500] Found 29013 intermittent series out of 30490
+[M5-500] Filtered to 500 series BEFORE melt
+[M5-500] Melting 500 series...
+[M5-500] Melted to 970,500 rows
+[M5-500] Zero-demand rate: 69.53%
+[M5-500] Merging prices...
+[M5-500] Loaded 500 series, 970,500 rows in 14.1s
+
+--- DEEPAR | m5 | Origin 1/3 | Seed 42 ---
+  [INFO] train_ds origin=0: no NaN/Inf in dataset entries
+  [INFO] test_ds origin=0: no NaN/Inf in dataset entries
+GPU available: True (cuda), used: True
+TPU available: False, using: 0 TPU cores
+💡 Tip: For seamless cloud logging and experiment tracking, try installing 
+[litlogger](https://pypi.org/project/litlogger/) to enable LitLogger, which logs metrics and artifacts automatically 
+to the Lightning Experiments platform.
+LOCAL_RANK: 0 - CUDA_VISIBLE_DEVICES: [0]
+
+  | Name  | Type        | Params | Mode  | FLOPs | In sizes                                                         | 
+Out sizes   
+-----------------------------------------------------------------------------------------------------------------------
+-----------------
+0 | model | DeepARModel | 25.8 K | train | 1.4 M | [[1, 1], [1, 1], [1, 1182, 4], [1, 1182], [1, 1182], [1, 90, 4]] | 
+[1, 100, 90]
+-----------------------------------------------------------------------------------------------------------------------
+-----------------
+25.8 K    Trainable params
+0         Non-trainable params
+25.8 K    Total params
+0.103     Total estimated model params size (MB)
+10        Modules in train mode
+0         Modules in eval mode
+1.4 M     Total Flops
+Epoch 0, global step 50: 'train_loss' reached 1.47194 (best 1.47194), saving model to 'C:\\Users\\asus\\.gemini\\antigr
+avity\\scratch\\github_repo\\code\\lightning_logs\\rev4_deepar_m5_o0_s42\\lightning_logs\\version_0\\checkpoints\\epoch
+=0-step=50.ckpt' as top 1
+Epoch 1, global step 100: 'train_loss' reached 1.25877 (best 1.25877), saving model to 'C:\\Users\\asus\\.gemini\\antig
+ravity\\scratch\\github_repo\\code\\lightning_logs\\rev4_deepar_m5_o0_s42\\lightning_logs\\version_0\\checkpoints\\epoc
+h=1-step=100.ckpt' as top 1
+Epoch 2, global step 150: 'train_loss' was not in top 1
+Epoch 3, global step 200: 'train_loss' was not in top 1
+Epoch 4, global step 250: 'train_loss' was not in top 1
+Epoch 5, global step 300: 'train_loss' reached 1.11390 (best 1.11390), saving model to 'C:\\Users\\asus\\.gemini\\antig
+ravity\\scratch\\github_repo\\code\\lightning_logs\\rev4_deepar_m5_o0_s42\\lightning_logs\\version_0\\checkpoints\\epoc
+h=5-step=300.ckpt' as top 1
+Epoch 6, global step 350: 'train_loss' reached 1.03564 (best 1.03564), saving model to 'C:\\Users\\asus\\.gemini\\antig
+ravity\\scratch\\github_repo\\code\\lightning_logs\\rev4_deepar_m5_o0_s42\\lightning_logs\\version_0\\checkpoints\\epoc
+h=6-step=350.ckpt' as top 1
+Epoch 7, global step 400: 'train_loss' was not in top 1
+Epoch 8, global step 450: 'train_loss' reached 1.03517 (best 1.03517), saving model to 'C:\\Users\\asus\\.gemini\\antig
+ravity\\scratch\\github_repo\\code\\lightning_logs\\rev4_deepar_m5_o0_s42\\lightning_logs\\version_0\\checkpoints\\epoc
+h=8-step=450.ckpt' as top 1
+Epoch 9, global step 500: 'train_loss' was not in top 1
+Epoch 10, global step 550: 'train_loss' was not in top 1
+Epoch 11, global step 600: 'train_loss' was not in top 1
+Epoch 12, global step 650: 'train_loss' was not in top 1
+Epoch 13, global step 700: 'train_loss' was not in top 1
+Epoch 14, global step 750: 'train_loss' was not in top 1
+Epoch 15, global step 800: 'train_loss' reached 0.90228 (best 0.90228), saving model to 'C:\\Users\\asus\\.gemini\\anti
+gravity\\scratch\\github_repo\\code\\lightning_logs\\rev4_deepar_m5_o0_s42\\lightning_logs\\version_0\\checkpoints\\epo
+ch=15-step=800.ckpt' as top 1
+Epoch 16, global step 850: 'train_loss' was not in top 1
+Epoch 17, global step 900: 'train_loss' was not in top 1
+Epoch 18, global step 950: 'train_loss' was not in top 1
+Epoch 19, global step 1000: 'train_loss' was not in top 1
+Epoch 20, global step 1050: 'train_loss' was not in top 1
+Epoch 21, global step 1100: 'train_loss' was not in top 1
+Epoch 22, global step 1150: 'train_loss' was not in top 1
+Epoch 23, global step 1200: 'train_loss' was not in top 1
+Epoch 24, global step 1250: 'train_loss' was not in top 1
+Epoch 25, global step 1300: 'train_loss' was not in top 1
+Epoch 26, global step 1350: 'train_loss' reached 0.89419 (best 0.89419), saving model to 'C:\\Users\\asus\\.gemini\\ant
+igravity\\scratch\\github_repo\\code\\lightning_logs\\rev4_deepar_m5_o0_s42\\lightning_logs\\version_0\\checkpoints\\ep
+och=26-step=1350.ckpt' as top 1
+Epoch 27, global step 1400: 'train_loss' was not in top 1
+Epoch 28, global step 1450: 'train_loss' was not in top 1
+Epoch 29, global step 1500: 'train_loss' was not in top 1
+Epoch 30, global step 1550: 'train_loss' reached 0.84892 (best 0.84892), saving model to 'C:\\Users\\asus\\.gemini\\ant
+igravity\\scratch\\github_repo\\code\\lightning_logs\\rev4_deepar_m5_o0_s42\\lightning_logs\\version_0\\checkpoints\\ep
+och=30-step=1550.ckpt' as top 1
+Epoch 31, global step 1600: 'train_loss' reached 0.82661 (best 0.82661), saving model to 'C:\\Users\\asus\\.gemini\\ant
+igravity\\scratch\\github_repo\\code\\lightning_logs\\rev4_deepar_m5_o0_s42\\lightning_logs\\version_0\\checkpoints\\ep
+och=31-step=1600.ckpt' as top 1
+Epoch 32, global step 1650: 'train_loss' was not in top 1
+Epoch 33, global step 1700: 'train_loss' reached 0.81004 (best 0.81004), saving model to 'C:\\Users\\asus\\.gemini\\ant
+igravity\\scratch\\github_repo\\code\\lightning_logs\\rev4_deepar_m5_o0_s42\\lightning_logs\\version_0\\checkpoints\\ep
+och=33-step=1700.ckpt' as top 1
+Epoch 34, global step 1750: 'train_loss' was not in top 1
+Epoch 35, global step 1800: 'train_loss' was not in top 1
+Epoch 36, global step 1850: 'train_loss' was not in top 1
+Epoch 37, global step 1900: 'train_loss' was not in top 1
+Epoch 38, global step 1950: 'train_loss' was not in top 1
+Epoch 39, global step 2000: 'train_loss' was not in top 1
+Epoch 40, global step 2050: 'train_loss' was not in top 1
+Epoch 41, global step 2100: 'train_loss' was not in top 1
+Epoch 42, global step 2150: 'train_loss' was not in top 1
+Epoch 43, global step 2200: 'train_loss' was not in top 1
+Epoch 44, global step 2250: 'train_loss' was not in top 1
+Epoch 45, global step 2300: 'train_loss' reached 0.79810 (best 0.79810), saving model to 'C:\\Users\\asus\\.gemini\\ant
+igravity\\scratch\\github_repo\\code\\lightning_logs\\rev4_deepar_m5_o0_s42\\lightning_logs\\version_0\\checkpoints\\ep
+och=45-step=2300.ckpt' as top 1
+Epoch 46, global step 2350: 'train_loss' was not in top 1
+Epoch 47, global step 2400: 'train_loss' was not in top 1
+Epoch 48, global step 2450: 'train_loss' was not in top 1
+Epoch 49, global step 2500: 'train_loss' was not in top 1
+Epoch 50, global step 2550: 'train_loss' was not in top 1
+Epoch 51, global step 2600: 'train_loss' was not in top 1
+Epoch 52, global step 2650: 'train_loss' was not in top 1
+Epoch 53, global step 2700: 'train_loss' was not in top 1
+Epoch 54, global step 2750: 'train_loss' reached 0.76331 (best 0.76331), saving model to 'C:\\Users\\asus\\.gemini\\ant
+igravity\\scratch\\github_repo\\code\\lightning_logs\\rev4_deepar_m5_o0_s42\\lightning_logs\\version_0\\checkpoints\\ep
+och=54-step=2750.ckpt' as top 1
+Epoch 55, global step 2800: 'train_loss' was not in top 1
+Epoch 56, global step 2850: 'train_loss' was not in top 1
+Epoch 57, global step 2900: 'train_loss' was not in top 1
+Epoch 58, global step 2950: 'train_loss' was not in top 1
+Epoch 59, global step 3000: 'train_loss' was not in top 1
+Epoch 60, global step 3050: 'train_loss' was not in top 1
+Epoch 61, global step 3100: 'train_loss' was not in top 1
+Epoch 62, global step 3150: 'train_loss' was not in top 1
+Epoch 63, global step 3200: 'train_loss' was not in top 1
+Epoch 64, global step 3250: 'train_loss' was not in top 1
+Epoch 65, global step 3300: 'train_loss' was not in top 1
+Epoch 66, global step 3350: 'train_loss' was not in top 1
+Epoch 67, global step 3400: 'train_loss' was not in top 1
+Epoch 68, global step 3450: 'train_loss' was not in top 1
+Epoch 69, global step 3500: 'train_loss' was not in top 1
+Epoch 70, global step 3550: 'train_loss' was not in top 1
+Epoch 71, global step 3600: 'train_loss' was not in top 1
+Epoch 72, global step 3650: 'train_loss' was not in top 1
+Epoch 73, global step 3700: 'train_loss' was not in top 1
+Epoch 74, global step 3750: 'train_loss' reached 0.73739 (best 0.73739), saving model to 'C:\\Users\\asus\\.gemini\\ant
+igravity\\scratch\\github_repo\\code\\lightning_logs\\rev4_deepar_m5_o0_s42\\lightning_logs\\version_0\\checkpoints\\ep
+och=74-step=3750.ckpt' as top 1
+Epoch 75, global step 3800: 'train_loss' was not in top 1
+Epoch 76, global step 3850: 'train_loss' was not in top 1
+Epoch 77, global step 3900: 'train_loss' was not in top 1
+Epoch 78, global step 3950: 'train_loss' was not in top 1
+Epoch 79, global step 4000: 'train_loss' reached 0.72300 (best 0.72300), saving model to 'C:\\Users\\asus\\.gemini\\ant
+igravity\\scratch\\github_repo\\code\\lightning_logs\\rev4_deepar_m5_o0_s42\\lightning_logs\\version_0\\checkpoints\\ep
+och=79-step=4000.ckpt' as top 1
+Epoch 80, global step 4050: 'train_loss' was not in top 1
+Epoch 81, global step 4100: 'train_loss' was not in top 1
+Epoch 82, global step 4150: 'train_loss' was not in top 1
+Epoch 83, global step 4200: 'train_loss' was not in top 1
+Epoch 84, global step 4250: 'train_loss' reached 0.71456 (best 0.71456), saving model to 'C:\\Users\\asus\\.gemini\\ant
+igravity\\scratch\\github_repo\\code\\lightning_logs\\rev4_deepar_m5_o0_s42\\lightning_logs\\version_0\\checkpoints\\ep
+och=84-step=4250.ckpt' as top 1
+Epoch 85, global step 4300: 'train_loss' was not in top 1
+Epoch 86, global step 4350: 'train_loss' was not in top 1
+Epoch 87, global step 4400: 'train_loss' was not in top 1
+Epoch 88, global step 4450: 'train_loss' was not in top 1
+Epoch 89, global step 4500: 'train_loss' was not in top 1
+Epoch 90, global step 4550: 'train_loss' was not in top 1
+Epoch 91, global step 4600: 'train_loss' was not in top 1
+Epoch 92, global step 4650: 'train_loss' was not in top 1
+Epoch 93, global step 4700: 'train_loss' was not in top 1
+Epoch 94, global step 4750: 'train_loss' was not in top 1
+Epoch 95, global step 4800: 'train_loss' was not in top 1
+Epoch 96, global step 4850: 'train_loss' was not in top 1
+Epoch 97, global step 4900: 'train_loss' was not in top 1
+Epoch 98, global step 4950: 'train_loss' was not in top 1
+Epoch 99, global step 5000: 'train_loss' was not in top 1
+`Trainer.fit` stopped: `max_epochs=100` reached.
+[deepar:m5] o0 s42 (n_test=45000): MASE=243797.0542 SPL=116348.7486 CRPS=188751.474 MIS=1842497.97 Cov(all)=0.9330 Cov(occ)=0.8182 Cov(tail)=0.5192 finite=True train=145.0s infer=12.3s
+
+Saved C:\Users\asus\.gemini\antigravity\scratch\github_repo\results\rev4\check_deepar_m5_o0_s42.csv (1 rows)
+
+--- DeepAR Final Results (mean ± ddof=0 sd) ---
+  n_test          : 45000.0000 ± 0.0000
+  MASE            : 243797.0542 ± 0.0000
+  RMSSE           : 1195394.6019 ± 0.0000
+  SPL             : 116348.7486 ± 0.0000
+  CRPS            : 188751.4737 ± 0.0000
+  MIS             : 1842497.9718 ± 0.0000
+  MIS_a010        : 3186658.8442 ± 0.0000
+  SPEC            : 197760.6750 ± 0.0000
+  Cov(all)        : 0.9330 ± 0.0000
+  Cov(occ)        : 0.8182 ± 0.0000
+  Cov(tail)       : 0.5192 ± 0.0000
+  Shortfall(tail) : 4.1442 ± 0.0000
+  n_tail          : 1144.0000 ± 0.0000
+  train_time      : 145.0010 ± 0.0000
+  infer_time      : 12.2798 ± 0.0000
+=== EXIT=0 WALL=194.2056234s ===
+=== CHECK tft_baseline.py --dataset uci --accelerator gpu ===
+python.exe : C:\Users\asus\venv_gpu\Lib\site-packages\gluonts\json.py:102: UserWarning: Using `json`-module for 
+json-handling. Consider installing one of `orjson`, `ujson` to speed up serialization and deserialization.
+At line:27 char:5
++     & $PY -u $script --dataset $ds --origins 0 --seed-list 42 --accel ...
++     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (C:\Users\asus\v...eserialization.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  warnings.warn(
+[UCI] Loading cached data from C:\Users\asus\.gemini\antigravity\scratch\github_repo\data\uci_online_retail_processed.csv
+
+--- TFT | uci | Origin 1/3 | Seed 42 ---
+  [INFO] train_ds origin=0: no NaN/Inf in dataset entries
+  [INFO] test_ds origin=0: no NaN/Inf in dataset entries
+GPU available: True (cuda), used: True
+TPU available: False, using: 0 TPU cores
+💡 Tip: For seamless cloud logging and experiment tracking, try installing 
+[litlogger](https://pypi.org/project/litlogger/) to enable LitLogger, which logs metrics and artifacts automatically 
+to the Lightning Experiments platform.
+LOCAL_RANK: 0 - CUDA_VISIBLE_DEVICES: [0]
+
+  | Name  | Type                           | Params | Mode  | FLOPs  | In sizes                                        
+                                     | Out sizes                     
+-----------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------
+0 | model | TemporalFusionTransformerModel | 132 K  | train | 18.5 M | [[1, 90], [1, 90], [1, 1], [1, 1], [1, 180, 3], 
+[1, 180, 0], [1, 90, 0], [1, 90, 0]] | [[[1, 90, 3]], [1, 1], [1, 1]]
+-----------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------
+132 K     Trainable params
+0         Non-trainable params
+132 K     Total params
+0.529     Total estimated model params size (MB)
+209       Modules in train mode
+0         Modules in eval mode
+18.5 M    Total Flops
+Epoch 0, global step 50: 'train_loss' reached 23.28687 (best 23.28687), saving model to 'C:\\Users\\asus\\.gemini\\anti
+gravity\\scratch\\github_repo\\code\\lightning_logs\\rev4_tft_uci_o0_s42\\lightning_logs\\version_0\\checkpoints\\epoch
+=0-step=50.ckpt' as top 1
+Epoch 1, global step 100: 'train_loss' reached 19.19752 (best 19.19752), saving model to 'C:\\Users\\asus\\.gemini\\ant
+igravity\\scratch\\github_repo\\code\\lightning_logs\\rev4_tft_uci_o0_s42\\lightning_logs\\version_0\\checkpoints\\epoc
+h=1-step=100.ckpt' as top 1
+Epoch 2, global step 150: 'train_loss' reached 18.85401 (best 18.85401), saving model to 'C:\\Users\\asus\\.gemini\\ant
+igravity\\scratch\\github_repo\\code\\lightning_logs\\rev4_tft_uci_o0_s42\\lightning_logs\\version_0\\checkpoints\\epoc
+h=2-step=150.ckpt' as top 1
+Epoch 3, global step 200: 'train_loss' reached 16.40203 (best 16.40203), saving model to 'C:\\Users\\asus\\.gemini\\ant
+igravity\\scratch\\github_repo\\code\\lightning_logs\\rev4_tft_uci_o0_s42\\lightning_logs\\version_0\\checkpoints\\epoc
+h=3-step=200.ckpt' as top 1
+Epoch 4, global step 250: 'train_loss' was not in top 1
+Epoch 5, global step 300: 'train_loss' was not in top 1
+Epoch 6, global step 350: 'train_loss' was not in top 1
+Epoch 7, global step 400: 'train_loss' was not in top 1
+Epoch 8, global step 450: 'train_loss' was not in top 1
+Epoch 9, global step 500: 'train_loss' reached 15.79982 (best 15.79982), saving model to 'C:\\Users\\asus\\.gemini\\ant
+igravity\\scratch\\github_repo\\code\\lightning_logs\\rev4_tft_uci_o0_s42\\lightning_logs\\version_0\\checkpoints\\epoc
+h=9-step=500.ckpt' as top 1
+Epoch 10, global step 550: 'train_loss' was not in top 1
+Epoch 11, global step 600: 'train_loss' was not in top 1
+Epoch 12, global step 650: 'train_loss' was not in top 1
+Epoch 13, global step 700: 'train_loss' was not in top 1
+Epoch 14, global step 750: 'train_loss' was not in top 1
+Epoch 15, global step 800: 'train_loss' was not in top 1
+Epoch 16, global step 850: 'train_loss' was not in top 1
+Epoch 17, global step 900: 'train_loss' was not in top 1
+Epoch 18, global step 950: 'train_loss' was not in top 1
+Epoch 19, global step 1000: 'train_loss' was not in top 1
+Epoch 20, global step 1050: 'train_loss' was not in top 1
+Epoch 21, global step 1100: 'train_loss' was not in top 1
+Epoch 22, global step 1150: 'train_loss' was not in top 1
+Epoch 23, global step 1200: 'train_loss' was not in top 1
+Epoch 24, global step 1250: 'train_loss' was not in top 1
+Epoch 25, global step 1300: 'train_loss' was not in top 1
+Epoch 26, global step 1350: 'train_loss' was not in top 1
+Epoch 27, global step 1400: 'train_loss' was not in top 1
+Epoch 28, global step 1450: 'train_loss' was not in top 1
+Epoch 29, global step 1500: 'train_loss' was not in top 1
+Epoch 30, global step 1550: 'train_loss' was not in top 1
+Epoch 31, global step 1600: 'train_loss' was not in top 1
+Epoch 32, global step 1650: 'train_loss' was not in top 1
+Epoch 33, global step 1700: 'train_loss' was not in top 1
+Epoch 34, global step 1750: 'train_loss' was not in top 1
+Epoch 35, global step 1800: 'train_loss' reached 15.25774 (best 15.25774), saving model to 'C:\\Users\\asus\\.gemini\\a
+ntigravity\\scratch\\github_repo\\code\\lightning_logs\\rev4_tft_uci_o0_s42\\lightning_logs\\version_0\\checkpoints\\ep
+och=35-step=1800.ckpt' as top 1
+Epoch 36, global step 1850: 'train_loss' was not in top 1
+Epoch 37, global step 1900: 'train_loss' was not in top 1
+Epoch 38, global step 1950: 'train_loss' was not in top 1
+Epoch 39, global step 2000: 'train_loss' was not in top 1
+Epoch 40, global step 2050: 'train_loss' was not in top 1
+Epoch 41, global step 2100: 'train_loss' reached 15.25710 (best 15.25710), saving model to 'C:\\Users\\asus\\.gemini\\a
+ntigravity\\scratch\\github_repo\\code\\lightning_logs\\rev4_tft_uci_o0_s42\\lightning_logs\\version_0\\checkpoints\\ep
+och=41-step=2100.ckpt' as top 1
+Epoch 42, global step 2150: 'train_loss' was not in top 1
+Epoch 43, global step 2200: 'train_loss' was not in top 1
+Epoch 44, global step 2250: 'train_loss' was not in top 1
+Epoch 45, global step 2300: 'train_loss' was not in top 1
+Epoch 46, global step 2350: 'train_loss' reached 15.19793 (best 15.19793), saving model to 'C:\\Users\\asus\\.gemini\\a
+ntigravity\\scratch\\github_repo\\code\\lightning_logs\\rev4_tft_uci_o0_s42\\lightning_logs\\version_0\\checkpoints\\ep
+och=46-step=2350.ckpt' as top 1
+Epoch 47, global step 2400: 'train_loss' was not in top 1
+Epoch 48, global step 2450: 'train_loss' was not in top 1
+Epoch 49, global step 2500: 'train_loss' was not in top 1
+`Trainer.fit` stopped: `max_epochs=50` reached.
+[tft:uci] o0 s42 (n_test=18000): MASE=1.0318 SPL=0.4730 CRPS=25.524 MIS=243.66 Cov(all)=0.4672 Cov(occ)=0.5571 Cov(tail)=0.0537 finite=True train=290.5s infer=1.0s
+
+Saved C:\Users\asus\.gemini\antigravity\scratch\github_repo\results\rev4\check_tft_uci_gpu_o0_s42.csv (1 rows)
+
+--- TFT Final Results (mean ± ddof=0 sd) ---
+  n_test          : 18000.0000 ± 0.0000
+  MASE            : 1.0318 ± 0.0000
+  RMSSE           : 0.7426 ± 0.0000
+  SPL             : 0.4730 ± 0.0000
+  CRPS            : 25.5242 ± 0.0000
+  MIS             : 243.6610 ± 0.0000
+  MIS_a010        : 456.6182 ± 0.0000
+  SPEC            : 242.1347 ± 0.0000
+  Cov(all)        : 0.4672 ± 0.0000
+  Cov(occ)        : 0.5571 ± 0.0000
+  Cov(tail)       : 0.0537 ± 0.0000
+  Shortfall(tail) : 504.8100 ± 0.0000
+  n_tail          : 652.0000 ± 0.0000
+  train_time      : 290.4965 ± 0.0000
+  infer_time      : 1.0257 ± 0.0000
+=== EXIT=0 WALL=322.1236159s ===
+=== CHECK tft_baseline.py --dataset carparts --accelerator gpu ===
+python.exe : C:\Users\asus\venv_gpu\Lib\site-packages\gluonts\json.py:102: UserWarning: Using `json`-module for 
+json-handling. Consider installing one of `orjson`, `ujson` to speed up serialization and deserialization.
+At line:27 char:5
++     & $PY -u $script --dataset $ds --origins 0 --seed-list 42 --accel ...
++     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (C:\Users\asus\v...eserialization.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  warnings.warn(
+[load_carparts] Loaded all 1046 series from carparts_snyder1046.csv (no zero-rate filter; 758 of 1046 series have >50% zeros).
+
+--- TFT | carparts | Origin 1/3 | Seed 42 ---
+  [INFO] train_ds origin=0: no NaN/Inf in dataset entries
+  [INFO] test_ds origin=0: no NaN/Inf in dataset entries
+GPU available: True (cuda), used: True
+TPU available: False, using: 0 TPU cores
+💡 Tip: For seamless cloud logging and experiment tracking, try installing 
+[litlogger](https://pypi.org/project/litlogger/) to enable LitLogger, which logs metrics and artifacts automatically 
+to the Lightning Experiments platform.
+LOCAL_RANK: 0 - CUDA_VISIBLE_DEVICES: [0]
+
+  | Name  | Type                           | Params | Mode  | FLOPs | In sizes                                         
+                              | Out sizes                    
+-----------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------
+0 | model | TemporalFusionTransformerModel | 109 K  | train | 875 K | [[1, 6], [1, 6], [1, 1], [1, 1], [1, 12, 1], [1, 
+12, 0], [1, 6, 0], [1, 6, 0]] | [[[1, 6, 3]], [1, 1], [1, 1]]
+-----------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------
+109 K     Trainable params
+0         Non-trainable params
+109 K     Total params
+0.440     Total estimated model params size (MB)
+171       Modules in train mode
+0         Modules in eval mode
+875 K     Total Flops
+Epoch 0, global step 50: 'train_loss' reached 0.57675 (best 0.57675), saving model to 'C:\\Users\\asus\\.gemini\\antigr
+avity\\scratch\\github_repo\\code\\lightning_logs\\rev4_tft_carparts_o0_s42\\lightning_logs\\version_0\\checkpoints\\ep
+och=0-step=50.ckpt' as top 1
+Epoch 1, global step 100: 'train_loss' was not in top 1
+Epoch 2, global step 150: 'train_loss' reached 0.56624 (best 0.56624), saving model to 'C:\\Users\\asus\\.gemini\\antig
+ravity\\scratch\\github_repo\\code\\lightning_logs\\rev4_tft_carparts_o0_s42\\lightning_logs\\version_0\\checkpoints\\e
+poch=2-step=150.ckpt' as top 1
+Epoch 3, global step 200: 'train_loss' was not in top 1
+Epoch 4, global step 250: 'train_loss' was not in top 1
+Epoch 5, global step 300: 'train_loss' was not in top 1
+Epoch 6, global step 350: 'train_loss' was not in top 1
+Epoch 7, global step 400: 'train_loss' was not in top 1
+Epoch 8, global step 450: 'train_loss' was not in top 1
+Epoch 9, global step 500: 'train_loss' reached 0.56427 (best 0.56427), saving model to 'C:\\Users\\asus\\.gemini\\antig
+ravity\\scratch\\github_repo\\code\\lightning_logs\\rev4_tft_carparts_o0_s42\\lightning_logs\\version_0\\checkpoints\\e
+poch=9-step=500.ckpt' as top 1
+Epoch 10, global step 550: 'train_loss' was not in top 1
+Epoch 11, global step 600: 'train_loss' reached 0.55253 (best 0.55253), saving model to 'C:\\Users\\asus\\.gemini\\anti
+gravity\\scratch\\github_repo\\code\\lightning_logs\\rev4_tft_carparts_o0_s42\\lightning_logs\\version_0\\checkpoints\\
+epoch=11-step=600.ckpt' as top 1
+Epoch 12, global step 650: 'train_loss' was not in top 1
+Epoch 13, global step 700: 'train_loss' reached 0.53439 (best 0.53439), saving model to 'C:\\Users\\asus\\.gemini\\anti
+gravity\\scratch\\github_repo\\code\\lightning_logs\\rev4_tft_carparts_o0_s42\\lightning_logs\\version_0\\checkpoints\\
+epoch=13-step=700.ckpt' as top 1
+Epoch 14, global step 750: 'train_loss' was not in top 1
+Epoch 15, global step 800: 'train_loss' was not in top 1
+Epoch 16, global step 850: 'train_loss' was not in top 1
+Epoch 17, global step 900: 'train_loss' was not in top 1
+Epoch 18, global step 950: 'train_loss' was not in top 1
+Epoch 19, global step 1000: 'train_loss' was not in top 1
+Epoch 20, global step 1050: 'train_loss' was not in top 1
+Epoch 21, global step 1100: 'train_loss' was not in top 1
+Epoch 22, global step 1150: 'train_loss' was not in top 1
+Epoch 23, global step 1200: 'train_loss' was not in top 1
+Epoch 24, global step 1250: 'train_loss' was not in top 1
+Epoch 25, global step 1300: 'train_loss' was not in top 1
+Epoch 26, global step 1350: 'train_loss' reached 0.52111 (best 0.52111), saving model to 'C:\\Users\\asus\\.gemini\\ant
+igravity\\scratch\\github_repo\\code\\lightning_logs\\rev4_tft_carparts_o0_s42\\lightning_logs\\version_0\\checkpoints\
+\epoch=26-step=1350.ckpt' as top 1
+Epoch 27, global step 1400: 'train_loss' was not in top 1
+Epoch 28, global step 1450: 'train_loss' was not in top 1
+Epoch 29, global step 1500: 'train_loss' was not in top 1
+Epoch 30, global step 1550: 'train_loss' was not in top 1
+Epoch 31, global step 1600: 'train_loss' was not in top 1
+Epoch 32, global step 1650: 'train_loss' was not in top 1
+Epoch 33, global step 1700: 'train_loss' was not in top 1
+Epoch 34, global step 1750: 'train_loss' was not in top 1
+Epoch 35, global step 1800: 'train_loss' was not in top 1
+Epoch 36, global step 1850: 'train_loss' was not in top 1
+Epoch 37, global step 1900: 'train_loss' was not in top 1
+Epoch 38, global step 1950: 'train_loss' was not in top 1
+Epoch 39, global step 2000: 'train_loss' was not in top 1
+Epoch 40, global step 2050: 'train_loss' was not in top 1
+Epoch 41, global step 2100: 'train_loss' was not in top 1
+Epoch 42, global step 2150: 'train_loss' was not in top 1
+Epoch 43, global step 2200: 'train_loss' was not in top 1
+Epoch 44, global step 2250: 'train_loss' was not in top 1
+Epoch 45, global step 2300: 'train_loss' was not in top 1
+Epoch 46, global step 2350: 'train_loss' was not in top 1
+Epoch 47, global step 2400: 'train_loss' was not in top 1
+Epoch 48, global step 2450: 'train_loss' was not in top 1
+Epoch 49, global step 2500: 'train_loss' was not in top 1
+`Trainer.fit` stopped: `max_epochs=50` reached.
+[tft:carparts] o0 s42 (n_test=6276): MASE=0.5736 SPL=0.2043 CRPS=0.417 MIS=3.33 Cov(all)=0.8209 Cov(occ)=0.4970 Cov(tail)=0.0647 finite=True train=240.9s infer=4.1s
+
+Saved C:\Users\asus\.gemini\antigravity\scratch\github_repo\results\rev4\check_tft_carparts_gpu_o0_s42.csv (1 rows)
+
+--- TFT Final Results (mean ± ddof=0 sd) ---
+  n_test          : 6276.0000 ± 0.0000
+  MASE            : 0.5736 ± 0.0000
+  RMSSE           : 0.7196 ± 0.0000
+  SPL             : 0.2043 ± 0.0000
+  CRPS            : 0.4168 ± 0.0000
+  MIS             : 3.3261 ± 0.0000
+  MIS_a010        : 4.9530 ± 0.0000
+  SPEC            : 5.0636 ± 0.0000
+  Cov(all)        : 0.8209 ± 0.0000
+  Cov(occ)        : 0.4970 ± 0.0000
+  Cov(tail)       : 0.0647 ± 0.0000
+  Shortfall(tail) : 2.6041 ± 0.0000
+  n_tail          : 139.0000 ± 0.0000
+  train_time      : 240.9089 ± 0.0000
+  infer_time      : 4.0707 ± 0.0000
+=== EXIT=0 WALL=277.4263574s ===
+=== CHECK tft_baseline.py --dataset m5 --accelerator gpu ===
+python.exe : C:\Users\asus\venv_gpu\Lib\site-packages\gluonts\json.py:102: UserWarning: Using `json`-module for 
+json-handling. Consider installing one of `orjson`, `ujson` to speed up serialization and deserialization.
+At line:27 char:5
++     & $PY -u $script --dataset $ds --origins 0 --seed-list 42 --accel ...
++     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (C:\Users\asus\v...eserialization.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  warnings.warn(
+[M5-500] Loading M5 CSVs...
+[M5-500] CSV load: 15.1s
+[M5-500] Computing intermittency in wide format...
+[M5-500] Found 29013 intermittent series out of 30490
+[M5-500] Filtered to 500 series BEFORE melt
+[M5-500] Melting 500 series...
+[M5-500] Melted to 970,500 rows
+[M5-500] Zero-demand rate: 69.53%
+[M5-500] Merging prices...
+[M5-500] Loaded 500 series, 970,500 rows in 27.4s
+
+--- TFT | m5 | Origin 1/3 | Seed 42 ---
+  [INFO] train_ds origin=0: no NaN/Inf in dataset entries
+  [INFO] test_ds origin=0: no NaN/Inf in dataset entries
+GPU available: True (cuda), used: True
+TPU available: False, using: 0 TPU cores
+💡 Tip: For seamless cloud logging and experiment tracking, try installing 
+[litlogger](https://pypi.org/project/litlogger/) to enable LitLogger, which logs metrics and artifacts automatically 
+to the Lightning Experiments platform.
+LOCAL_RANK: 0 - CUDA_VISIBLE_DEVICES: [0]
+
+  | Name  | Type                           | Params | Mode  | FLOPs  | In sizes                                        
+                                     | Out sizes                     
+-----------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------
+0 | model | TemporalFusionTransformerModel | 132 K  | train | 18.5 M | [[1, 90], [1, 90], [1, 1], [1, 1], [1, 180, 3], 
+[1, 180, 0], [1, 90, 0], [1, 90, 0]] | [[[1, 90, 3]], [1, 1], [1, 1]]
+-----------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------
+132 K     Trainable params
+0         Non-trainable params
+132 K     Total params
+0.529     Total estimated model params size (MB)
+209       Modules in train mode
+0         Modules in eval mode
+18.5 M    Total Flops
+Epoch 0, global step 50: 'train_loss' reached 0.58281 (best 0.58281), saving model to 'C:\\Users\\asus\\.gemini\\antigr
+avity\\scratch\\github_repo\\code\\lightning_logs\\rev4_tft_m5_o0_s42\\lightning_logs\\version_0\\checkpoints\\epoch=0-
+step=50.ckpt' as top 1
+Epoch 1, global step 100: 'train_loss' reached 0.52919 (best 0.52919), saving model to 'C:\\Users\\asus\\.gemini\\antig
+ravity\\scratch\\github_repo\\code\\lightning_logs\\rev4_tft_m5_o0_s42\\lightning_logs\\version_0\\checkpoints\\epoch=1
+-step=100.ckpt' as top 1
+Epoch 2, global step 150: 'train_loss' was not in top 1
+Epoch 3, global step 200: 'train_loss' was not in top 1
+Epoch 4, global step 250: 'train_loss' was not in top 1
+Epoch 5, global step 300: 'train_loss' reached 0.52895 (best 0.52895), saving model to 'C:\\Users\\asus\\.gemini\\antig
+ravity\\scratch\\github_repo\\code\\lightning_logs\\rev4_tft_m5_o0_s42\\lightning_logs\\version_0\\checkpoints\\epoch=5
+-step=300.ckpt' as top 1
+Epoch 6, global step 350: 'train_loss' reached 0.50731 (best 0.50731), saving model to 'C:\\Users\\asus\\.gemini\\antig
+ravity\\scratch\\github_repo\\code\\lightning_logs\\rev4_tft_m5_o0_s42\\lightning_logs\\version_0\\checkpoints\\epoch=6
+-step=350.ckpt' as top 1
+Epoch 7, global step 400: 'train_loss' was not in top 1
+Epoch 8, global step 450: 'train_loss' was not in top 1
+Epoch 9, global step 500: 'train_loss' reached 0.50006 (best 0.50006), saving model to 'C:\\Users\\asus\\.gemini\\antig
+ravity\\scratch\\github_repo\\code\\lightning_logs\\rev4_tft_m5_o0_s42\\lightning_logs\\version_0\\checkpoints\\epoch=9
+-step=500.ckpt' as top 1
+Epoch 10, global step 550: 'train_loss' was not in top 1
+Epoch 11, global step 600: 'train_loss' reached 0.48485 (best 0.48485), saving model to 'C:\\Users\\asus\\.gemini\\anti
+gravity\\scratch\\github_repo\\code\\lightning_logs\\rev4_tft_m5_o0_s42\\lightning_logs\\version_0\\checkpoints\\epoch=
+11-step=600.ckpt' as top 1
+Epoch 12, global step 650: 'train_loss' was not in top 1
+Epoch 13, global step 700: 'train_loss' was not in top 1
+Epoch 14, global step 750: 'train_loss' was not in top 1
+Epoch 15, global step 800: 'train_loss' reached 0.45197 (best 0.45197), saving model to 'C:\\Users\\asus\\.gemini\\anti
+gravity\\scratch\\github_repo\\code\\lightning_logs\\rev4_tft_m5_o0_s42\\lightning_logs\\version_0\\checkpoints\\epoch=
+15-step=800.ckpt' as top 1
+Epoch 16, global step 850: 'train_loss' was not in top 1
+Epoch 17, global step 900: 'train_loss' was not in top 1
+Epoch 18, global step 950: 'train_loss' was not in top 1
+Epoch 19, global step 1000: 'train_loss' was not in top 1
+Epoch 20, global step 1050: 'train_loss' was not in top 1
+Epoch 21, global step 1100: 'train_loss' was not in top 1
+Epoch 22, global step 1150: 'train_loss' was not in top 1
+Epoch 23, global step 1200: 'train_loss' was not in top 1
+Epoch 24, global step 1250: 'train_loss' was not in top 1
+Epoch 25, global step 1300: 'train_loss' was not in top 1
+Epoch 26, global step 1350: 'train_loss' reached 0.44491 (best 0.44491), saving model to 'C:\\Users\\asus\\.gemini\\ant
+igravity\\scratch\\github_repo\\code\\lightning_logs\\rev4_tft_m5_o0_s42\\lightning_logs\\version_0\\checkpoints\\epoch
+=26-step=1350.ckpt' as top 1
+Epoch 27, global step 1400: 'train_loss' was not in top 1
+Epoch 28, global step 1450: 'train_loss' was not in top 1
+Epoch 29, global step 1500: 'train_loss' was not in top 1
+Epoch 30, global step 1550: 'train_loss' was not in top 1
+Epoch 31, global step 1600: 'train_loss' was not in top 1
+Epoch 32, global step 1650: 'train_loss' was not in top 1
+Epoch 33, global step 1700: 'train_loss' reached 0.44354 (best 0.44354), saving model to 'C:\\Users\\asus\\.gemini\\ant
+igravity\\scratch\\github_repo\\code\\lightning_logs\\rev4_tft_m5_o0_s42\\lightning_logs\\version_0\\checkpoints\\epoch
+=33-step=1700.ckpt' as top 1
+Epoch 34, global step 1750: 'train_loss' was not in top 1
+Epoch 35, global step 1800: 'train_loss' was not in top 1
+Epoch 36, global step 1850: 'train_loss' was not in top 1
+Epoch 37, global step 1900: 'train_loss' was not in top 1
+Epoch 38, global step 1950: 'train_loss' was not in top 1
+Epoch 39, global step 2000: 'train_loss' was not in top 1
+Epoch 40, global step 2050: 'train_loss' was not in top 1
+Epoch 41, global step 2100: 'train_loss' was not in top 1
+Epoch 42, global step 2150: 'train_loss' was not in top 1
+Epoch 43, global step 2200: 'train_loss' was not in top 1
+Epoch 44, global step 2250: 'train_loss' was not in top 1
+Epoch 45, global step 2300: 'train_loss' was not in top 1
+Epoch 46, global step 2350: 'train_loss' was not in top 1
+Epoch 47, global step 2400: 'train_loss' was not in top 1
+Epoch 48, global step 2450: 'train_loss' was not in top 1
+Epoch 49, global step 2500: 'train_loss' was not in top 1
+`Trainer.fit` stopped: `max_epochs=50` reached.
+[tft:m5] o0 s42 (n_test=45000): MASE=1.0758 SPL=0.3536 CRPS=0.574 MIS=4.24 Cov(all)=0.8496 Cov(occ)=0.7227 Cov(tail)=0.6049 finite=True train=291.9s infer=3.0s
+
+Saved C:\Users\asus\.gemini\antigravity\scratch\github_repo\results\rev4\check_tft_m5_gpu_o0_s42.csv (1 rows)
+
+--- TFT Final Results (mean ± ddof=0 sd) ---
+  n_test          : 45000.0000 ± 0.0000
+  MASE            : 1.0758 ± 0.0000
+  RMSSE           : 0.9977 ± 0.0000
+  SPL             : 0.3536 ± 0.0000
+  CRPS            : 0.5737 ± 0.0000
+  MIS             : 4.2418 ± 0.0000
+  MIS_a010        : 5.7325 ± 0.0000
+  SPEC            : 6.1489 ± 0.0000
+  Cov(all)        : 0.8496 ± 0.0000
+  Cov(occ)        : 0.7227 ± 0.0000
+  Cov(tail)       : 0.6049 ± 0.0000
+  Shortfall(tail) : 2.6601 ± 0.0000
+  n_tail          : 1144.0000 ± 0.0000
+  train_time      : 291.9056 ± 0.0000
+  infer_time      : 2.9741 ± 0.0000
+=== EXIT=0 WALL=362.0676134s ===
