@@ -37,3 +37,19 @@ All single-split checks completed with `exit=0`, `finite_ok=True`, and exact `te
 - **TFT — M5 (`15` runs, GPU):** `~295s × 15 + 15s load ≈ 75 min`
 - **Step 3 total:** **~3.3 hours** (`~200 min`)
 - **Step 4 optional UCI re-runs (GPU):** DeepAR `~65 min` (`~262s × 15`) + TFT `~73 min` (`~292s × 15`) ≈ **~2.3 hours**
+
+## Step 3 (DeepAR Completed — M5 & Car Parts, GPU)
+
+- **DeepAR — M5 (`results/rev4/deepar_m5_results.csv`, 15 runs, `100.3–107.9s` train, `6.1–6.5s` infer per run):**
+  - `MASE = 377567.555 ± 670434.448` (`median = 154404.403`, `min = 1.039`), `SPL = 161593.472 ± 266573.359` (`median = 63935.222`, `min = 1.115`), `CRPS = 265992.01 ± 434066.04`, `MIS = 2433922.07 ± 4050137.57`, `Cov(all) = 0.919 ± 0.008`, `Cov(occ) = 0.797 ± 0.014`, `Cov(tail) = 0.540 ± 0.044`, `finite_ok = True` (all 15 runs).
+  - Divergence retry: `o0 s43` (`SPL = 1065881.32 > 10 × median 63935.22`) was re-run once with `seed=43` and reproduced identically (`retried_divergence=True`), so it was retained and flagged. Across all 15 splits, `2..12` series per split (`median = 5 / 500`, ~1.0%) experienced autoregressive `NegativeBinomialOutput` sample explosion (`max q90` up to `4.3e9`).
+- **DeepAR — Car Parts (`results/rev4/deepar_carparts_results.csv`, 15 runs, `67.2–69.0s` train, `2.4–2.5s` infer per run):**
+  - `MASE = 2243612.332 ± 3322849.376` (`median = 601042.866`, `min = 12.508`), `SPL = 907659.769 ± 1352577.199` (`median = 224005.437`, `min = 7.350`), `CRPS = 1770822.82 ± 2649583.30`, `MIS = 15620202.69 ± 23470694.63`, `Cov(all) = 0.928 ± 0.014`, `Cov(occ) = 0.777 ± 0.023`, `Cov(tail) = 0.026 ± 0.014`, `finite_ok = True` (all 15 runs).
+  - Divergence retries: `o1 s44` (`SPL = 3093658.38`) and `o1 s46` (`SPL = 4875334.90`, both `> 10 × median 224005.44`) were each re-run once with their same seed and reproduced identically, so both were retained and flagged. Across all 15 splits, `1..21` series per split (`median = 3 / 1046`, ~0.3%) suffered autoregressive runaway (`max q90` up to `4.3e9`), while 99.7% of series remained well-behaved (`Cov(all) = 0.928`, `Shortfall(tail) ~ 3.0`).
+
+## Step 3 (TFT Completed — M5 & Car Parts, GPU)
+
+- **TFT — M5 (`results/rev4/tft_m5_results.csv`, 15 runs, `104.8–116.2s` train, `1.0–1.3s` infer per run, zero divergence retries):**
+  - `MASE = 1.051 ± 0.043`, `RMSSE = 0.938 ± 0.047`, `SPL = 0.349 ± 0.014`, `CRPS = 0.584 ± 0.030`, `MIS = 4.362 ± 0.234`, `MIS_a010 = 6.103 ± 0.464`, `Cov(all) = 0.811 ± 0.082`, `Cov(occ) = 0.701 ± 0.026`, `Cov(tail) = 0.527 ± 0.066`, `Shortfall(tail) = 2.932 ± 0.291`, `finite_ok = True` (all 15 runs).
+- **TFT — Car Parts (`results/rev4/tft_carparts_results.csv`, 15 runs, `81.2–91.1s` train, `1.3–1.9s` infer per run, zero divergence retries):**
+  - `MASE = 0.519 ± 0.056`, `RMSSE = 0.670 ± 0.038`, `SPL = 0.189 ± 0.016`, `CRPS = 0.372 ± 0.041`, `MIS = 3.018 ± 0.271`, `MIS_a010 = 4.435 ± 0.473`, `Cov(all) = 0.749 ± 0.099`, `Cov(occ) = 0.558 ± 0.072`, `Cov(tail) = 0.136 ± 0.059`, `Shortfall(tail) = 2.507 ± 0.099`, `finite_ok = True` (all 15 runs).
