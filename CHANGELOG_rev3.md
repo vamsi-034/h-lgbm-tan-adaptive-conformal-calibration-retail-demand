@@ -47,3 +47,12 @@
 - Evaluated all 15 rolling-origin splits (3 origins × seeds 42–46) on M5 (500 intermittent series, `ADI > 1.32`, 69.53% zeros) in `190.7s` (saved `results/rev3/m5_stage1_missrate_runs.csv`, `m5_stage1_missrate_summary.csv`, `log_f2_m5_stage1.txt`):
   - `theta = 0.353 ± 0.029`, `val_missed_frac = 0.222 ± 0.045`, `test_missed_frac = 0.215 ± 0.026`
   - `recall = 0.785 ± 0.026`, `precision = 0.610 ± 0.028`, `specificity = 0.699 ± 0.024`, `roc_auc = 0.826 ± 0.020`, `pr_auc = 0.744 ± 0.011`.
+
+## F5 — TSB-Empirical Mixture Baseline (`code/rev3/tsb_mixture_baseline.py`)
+
+- Added `_tsb_walk_forward_components` in `code/H_LGBM_TAN_v4.py` returning `(forecast, p_arr, q_arr)` aligned to walk-forward TSB with exact $p \cdot q$ decomposition (`max diff < 1e-12` verified against `_tsb_walk_forward`).
+- For each dataset (`uci`, `carparts` on `data/carparts_snyder1046.csv` with `min_zero_frac=None`, `m5` 500 intermittent series) and each rolling origin (`0, 1, 2`), tuned TSB $(\alpha, \beta)$ identically on `val_df`, formed $\hat{Q}_t(\tau) = \inf\{q \ge 0 : (1-\hat{p}_t) + \hat{p}_t \hat{F}_+(q) \ge \tau\}$ using only that series' strictly positive training demands prior to the origin (falling back to pooled positive training quantiles if `< 2` positive demands: `52` series-origin pairs on UCI, `11` on Car Parts, `68` on M5), with prediction `y_hat = p_hat * q_hat`.
+- Outputs written to `results/rev3/tsb_mixture_{uci,carparts,m5}_runs.csv`, `results/rev3/tsb_mixture_summary.csv`, `results/rev3/log_f5_tsbmix.txt`, and `results/rev3/predictions_tsbmix/*.csv.gz` (mean ± `ddof=0` SD across 3 deterministic origins):
+  - **UCI (`23.4s`):** `MASE = 1.329 ± 0.175`, `RMSSE = 0.630 ± 0.103`, `SPL = 0.419 ± 0.021`, `CRPS = 24.48 ± 0.56`, `MIS = 230.72 ± 15.78`, `Cov(all) = 0.889 ± 0.012`, `Cov(occ) = 0.734 ± 0.011`, `Cov(tail) = 0.079 ± 0.013`, `Shortfall(tail) = 326.82 ± 103.58`
+  - **Car Parts (`26.8s`):** `MASE = 0.701 ± 0.042`, `RMSSE = 0.618 ± 0.032`, `SPL = 0.193 ± 0.016`, `CRPS = 0.381 ± 0.041`, `MIS = 2.93 ± 0.24`, `Cov(all) = 0.921 ± 0.008`, `Cov(occ) = 0.742 ± 0.006`, `Cov(tail) = 0.238 ± 0.016`, `Shortfall(tail) = 2.15 ± 0.17`
+  - **M5 (`685.7s`):** `MASE = 1.030 ± 0.037`, `RMSSE = 0.793 ± 0.025`, `SPL = 0.338 ± 0.010`, `CRPS = 0.566 ± 0.025`, `MIS = 4.20 ± 0.18`, `Cov(all) = 0.911 ± 0.010`, `Cov(occ) = 0.788 ± 0.002`, `Cov(tail) = 0.648 ± 0.010`, `Shortfall(tail) = 1.98 ± 0.29`.

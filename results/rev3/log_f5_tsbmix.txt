@@ -1,0 +1,36 @@
+﻿
+=== TSB-Empirical Mixture Baseline: uci ===
+[UCI] Loading cached data from C:\Users\asus\.gemini\antigravity\scratch\github_repo\data\uci_online_retail_processed.csv
+  origin=0 (2010-07-24): a=0.3 b=0.2 fallback_series=24/200 (2160 rows) | MASE=1.570 SPL=0.448 CRPS=24.175 MIS=225.25 Cov(all)=0.896 Cov(occ)=0.732 Cov(tail)=0.069 (6.5s)
+  origin=1 (2010-08-17): a=0.3 b=0.05 fallback_series=14/200 (1260 rows) | MASE=1.162 SPL=0.409 CRPS=25.267 MIS=252.18 Cov(all)=0.898 Cov(occ)=0.748 Cov(tail)=0.097 (7.1s)
+  origin=2 (2010-09-11): a=0.3 b=0.05 fallback_series=14/200 (1260 rows) | MASE=1.254 SPL=0.401 CRPS=24.012 MIS=214.71 Cov(all)=0.872 Cov(occ)=0.722 Cov(tail)=0.071 (8.1s)
+Finished uci in 23.4s
+
+=== TSB-Empirical Mixture Baseline: carparts ===
+[load_carparts] Loaded all 1046 series from carparts_snyder1046.csv (no zero-rate filter; 758 of 1046 series have >50% zeros).
+  origin=0 (2000-12-01): a=0.3 b=0.2 fallback_series=10/1046 (60 rows) | MASE=0.734 SPL=0.208 CRPS=0.425 MIS=3.19 Cov(all)=0.913 Cov(occ)=0.750 Cov(tail)=0.216 (7.6s)
+  origin=1 (2001-05-01): a=0.3 b=0.2 fallback_series=1/1046 (6 rows) | MASE=0.728 SPL=0.200 CRPS=0.391 MIS=3.00 Cov(all)=0.918 Cov(occ)=0.737 Cov(tail)=0.246 (8.9s)
+  origin=2 (2001-10-01): a=0.3 b=0.2 fallback_series=0/1046 (0 rows) | MASE=0.642 SPL=0.171 CRPS=0.326 MIS=2.61 Cov(all)=0.932 Cov(occ)=0.739 Cov(tail)=0.253 (9.0s)
+Finished carparts in 26.8s
+
+=== TSB-Empirical Mixture Baseline: m5 ===
+[M5-500] Loading M5 CSVs...
+[M5-500] CSV load: 6.8s
+[M5-500] Computing intermittency in wide format...
+[M5-500] Found 29013 intermittent series out of 30490
+[M5-500] Filtered to 500 series BEFORE melt
+[M5-500] Melting 500 series...
+[M5-500] Melted to 970,500 rows
+[M5-500] Zero-demand rate: 69.53%
+[M5-500] Merging prices...
+[M5-500] Loaded 500 series, 970,500 rows in 14.4s
+  origin=0 (2014-04-18): a=0.1 b=0.2 fallback_series=58/500 (5220 rows) | MASE=1.017 SPL=0.342 CRPS=0.555 MIS=4.11 Cov(all)=0.922 Cov(occ)=0.787 Cov(tail)=0.663 (166.4s)
+  origin=1 (2015-03-22): a=0.1 b=0.2 fallback_series=10/500 (900 rows) | MASE=0.993 SPL=0.324 CRPS=0.542 MIS=4.04 Cov(all)=0.913 Cov(occ)=0.791 Cov(tail)=0.639 (318.7s)
+  origin=2 (2016-02-23): a=0.05 b=0.2 fallback_series=0/500 (0 rows) | MASE=1.080 SPL=0.349 CRPS=0.600 MIS=4.45 Cov(all)=0.899 Cov(occ)=0.786 Cov(tail)=0.644 (179.8s)
+Finished m5 in 685.7s
+
+Saved C:\Users\asus\.gemini\antigravity\scratch\github_repo\results\rev3\tsb_mixture_summary.csv (mean ± population sd over 3 deterministic origins):
+ dataset  n_origins  MASE (mean)  SPL (mean)  CRPS (mean)  MIS (mean)  Cov(all) (mean)  Cov(occ) (mean)  Cov(tail) (mean)
+     uci          3     1.328814    0.419329    24.484744  230.716223         0.888630         0.734458          0.079010
+carparts          3     0.701301    0.193048     0.380571    2.934317         0.921075         0.742083          0.238169
+      m5          3     1.030148    0.338436     0.565827    4.201046         0.911370         0.788079          0.648441
