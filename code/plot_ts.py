@@ -45,8 +45,8 @@ def main():
         s["q90_soft_aci"] - s["q10_soft_aci"],
         bottom=s["q10_soft_aci"],
         width=0.72,
-        color="#A6CEE3",
-        alpha=0.50,
+        color="#72B4DB",
+        alpha=0.65,
         zorder=1,
     )
 

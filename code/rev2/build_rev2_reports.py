@@ -86,6 +86,8 @@ def build_old_vs_new_report(datasets: list[str]) -> tuple[str, list[dict]]:
         "",
         "Means ± population standard deviation (`ddof = 0`). **Bold** marks differences where `|new − old| > 0.005` (or `> 1%` relative change for `CRPS` and `MIS`). Note: for `MIS`, v1 used `alpha_m = 0.10`, so the main comparison table pairs v1 `MIS` against rev2 `MIS_a010` (`alpha_m = 0.10`) to isolate pipeline reproducibility changes, while corrected `MIS (alpha_m = 0.20)` appears in the New Metrics tables.",
         "",
+        "> **Scope note:** By author instruction, M5 (`m5_run_500.py`) was skipped in rev2 due to multi-hour runtime; this report covers **UCI Online Retail II** and **Car Parts** (15 runs each).",
+        "",
     ]
     flagged_changes = []
 
@@ -189,7 +191,12 @@ def build_findings_summary(datasets: list[str], flagged_changes: list[dict]):
     boot_path = REV2_DIR / "bootstrap_cluster.csv"
     boot_df = pd.read_csv(boot_path) if boot_path.exists() else pd.DataFrame()
 
-    lines = ["# Revision 2 — Key Factual Findings Summary", ""]
+    lines = [
+        "# Revision 2 — Key Factual Findings Summary",
+        "",
+        "*Note: Evaluated on **UCI Online Retail II** and **Car Parts** (15 runs each). M5 was skipped by author instruction, so M5 rev2/new metrics are not included.*",
+        "",
+    ]
 
     # 1. Mondrian stability & coverage vs Hybrid+CQR and Mixture
     lines.append("## 1. Mondrian CQR Stability and Coverage vs. Hybrid + CQR and Mixture")

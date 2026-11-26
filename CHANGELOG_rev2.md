@@ -56,3 +56,30 @@
 - **New metrics & diagnostics:** `test_missed_frac = 0.381` (vs `val_missed_frac = 0.126`); `Hybrid + Mondrian CQR` (`Qn_g0 = 0.000`, `Qn_g1 = 2.369`, `SPL = 0.482`, `Cov(all) = 0.791`, `Cov(occ) = 0.566`) and `Soft + Mondrian CQR` (`Qn_g0 = 0.105`, `Qn_g1 = 1.573`, `SPL = 0.464`, `Cov(all) = 0.749`, `Cov(occ) = 0.583`) finite with zero explosion. **PASS**.
 - **Artifacts written:** `results/rev2/predictions/uci_o0_s42.csv.gz` (18,000 rows × 47 cols) and `results/rev2/run_meta/uci_o0_s42.json` verified. **PASS**.
 
+---
+
+## Phase 3 — Full Runs
+
+- **UCI Online Retail II (3 origins × 5 seeds = 15 runs):** Completed cleanly (`results/rev2/uci_results.csv`, `uci_dm_tests.csv`, `uci_timing_runs.csv`, `log_uci.txt`, 15 `predictions/uci_o*_s*.csv.gz`, 15 `run_meta/uci_o*_s*.json`).
+- **Car Parts (3 origins × 5 seeds = 15 runs):** Completed cleanly (`results/rev2/carparts_results.csv`, `carparts_dm_tests.csv`, `carparts_timing_runs.csv`, `log_carparts.txt`, 15 `predictions/carparts_o*_s*.csv.gz`, 15 `run_meta/carparts_o*_s*.json`, Total 1136.7s). Exact 0.0000 difference across all existing models and metrics relative to `results/v1_submission/carparts_results.csv`.
+- **M5 (`m5_run_500.py`):** **Skipped** per author instruction due to multi-hour runtime (~45,000 test rows/split pure-Python ACI loops).
+
+---
+
+## Phase 4 — Post-Processing & Reports
+
+- **P1 (`code/rev2/cluster_bootstrap.py` → `results/rev2/bootstrap_cluster.csv`):**
+  - 5,000 series-level cluster bootstrap resamples (`seed = 0`, percentile 95% CI) compared alongside 5,000-resample i.i.d. 15-run bootstrap for `uci` and `carparts`. All CIs exclude zero:
+    - `uci` MASE(`Hurdle-only − Hybrid`): `+0.0334`, cluster 95% CI `[+0.0216, +0.0478]` (vs i.i.d. `[+0.0296, +0.0373]`)
+    - `carparts` MASE(`Hurdle-only − Hybrid`): `+0.0572`, cluster 95% CI `[+0.0545, +0.0600]` (vs i.i.d. `[+0.0116, +0.1048]`)
+- **P2 (`results/rev2/table5b_timing.csv`):**
+  - Separated fit, predict, calibration, memory, per-1,000-forecast latency (`Stage 1 = 16.11 ms` UCI / `17.76 ms` Car Parts; `TAN = 1,476.7 ms` UCI / `1,482.0 ms` Car Parts), and Full/Hurdle ratio (`48.59x` UCI / `23.19x` Car Parts).
+- **C7 (`figures/fig6_timeseries_forecast_rev2.{png,pdf}`, `results/rev2/sample_forecast_16014.csv`):**
+  - Top 3 largest-demand dates in the plotted 60-day window (UCI item 16014, final rolling origin, seed 42):
+    - **Day 48 (`2010-10-29`):** actual = `4,000`, `point_hybrid = 27.65`, Mixture `[0.00, 66.64]`, Soft + ACI `[0.00, 41.09]`
+    - **Day 6 (`2010-09-17`):** actual = `500`, `point_hybrid = 4.21`, Mixture `[0.00, 5.05]`, Soft + ACI `[0.00, 11.76]`
+    - **Day 45 (`2010-10-26`):** actual = `100`, `point_hybrid = 3.69`, Mixture `[0.00, 56.83]`, Soft + ACI `[0.00, 36.78]`
+- **P3 & P4 (`results/rev2/NUMBERS_OLD_vs_NEW.md`, `results/rev2/FINDINGS.md`):**
+  - Generated complete `v1_submission` vs `rev2` tables (`ddof = 0`), new metric tables (`MIS` at αₘ = 0.20, `Cov(tail)`, `Shortfall(tail)`, `n_tail`, Mondrian CQR, `test_missed_frac`), and factual findings summary. Both Hybrid + Mondrian CQR and Soft + Mondrian CQR remained finite without explosion on both UCI and Car Parts.
+
+
