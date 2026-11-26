@@ -38,3 +38,12 @@
   - Labels updated to `"Mixture coupling: $[0, Q_{0.90}]$ (one-sided 90% upper bound)"`, `"Soft + ACI: 80% interval"`, `"Point forecast ($\\hat{p}$-weighted ensemble)"`, and `"Actual demand"`.
   - Stacked two-panel layout sharing calendar date x-axis (`%d %b`, x-label `Date (2010)`): panel (a) full linear scale with annotations on `17 Sep` (500) and `29 Oct` (4,000); panel (b) zoomed `0–200` scale showing `fill_between(..., step="mid")` bands clearly.
   - Saved `figures/fig6_timeseries_forecast_rev3.png` (300 dpi) and `.pdf`, preserving `rev2` figure files.
+
+## F2 — M5 Stage 1 Gate Miss Rate Without TAN (`code/rev3/m5_stage1_missrate.py`)
+
+- Guarded `code/m5_run_500.py` top-level execution and `os.chdir` inside `if __name__ == "__main__":` so helpers import cleanly.
+- Refactored exact Stage 1 occurrence fitting + $\theta^*$ Youden-J calibration into `fit_stage1_gate` in `code/H_LGBM_TAN_v4.py`.
+- Verified exact bit-for-bit parity on UCI `(origin=0, seed=42)` against `results/rev2/run_meta/uci_o0_s42.json`: `theta = 0.303662599718`, `val_missed_frac = 0.125938763720`, `test_missed_frac = 0.381420765027` (`diff = 0.000e+00`).
+- Evaluated all 15 rolling-origin splits (3 origins × seeds 42–46) on M5 (500 intermittent series, `ADI > 1.32`, 69.53% zeros) in `190.7s` (saved `results/rev3/m5_stage1_missrate_runs.csv`, `m5_stage1_missrate_summary.csv`, `log_f2_m5_stage1.txt`):
+  - `theta = 0.353 ± 0.029`, `val_missed_frac = 0.222 ± 0.045`, `test_missed_frac = 0.215 ± 0.026`
+  - `recall = 0.785 ± 0.026`, `precision = 0.610 ± 0.028`, `specificity = 0.699 ± 0.024`, `roc_auc = 0.826 ± 0.020`, `pr_auc = 0.744 ± 0.011`.

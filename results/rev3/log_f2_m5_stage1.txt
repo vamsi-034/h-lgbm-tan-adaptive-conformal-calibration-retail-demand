@@ -1,0 +1,42 @@
+﻿[F2] Loading M5 (500 series, seed=42, ADI > 1.32)...
+[M5-500] Loading M5 CSVs...
+[M5-500] CSV load: 15.5s
+[M5-500] Computing intermittency in wide format...
+[M5-500] Found 29013 intermittent series out of 30490
+[M5-500] Filtered to 500 series BEFORE melt
+[M5-500] Melting 500 series...
+[M5-500] Melted to 970,500 rows
+[M5-500] Zero-demand rate: 69.53%
+[M5-500] Merging prices...
+[M5-500] Loaded 500 series, 970,500 rows in 28.0s
+[F2] Building features & rolling-origin splits...
+  origin=0 seed=42: theta=0.3320 val_missed=0.1702 test_missed=0.1901 rec=0.810 spec=0.723 auc=0.855 (15.8s)
+  origin=0 seed=43: theta=0.3259 val_missed=0.1647 test_missed=0.1856 rec=0.814 spec=0.719 auc=0.855 (15.3s)
+  origin=0 seed=44: theta=0.3296 val_missed=0.1693 test_missed=0.1892 rec=0.811 spec=0.722 auc=0.855 (13.4s)
+  origin=0 seed=45: theta=0.3196 val_missed=0.1603 test_missed=0.1802 rec=0.820 spec=0.713 auc=0.855 (7.4s)
+  origin=0 seed=46: theta=0.3287 val_missed=0.1675 test_missed=0.1866 rec=0.813 spec=0.722 auc=0.855 (7.6s)
+  origin=1 seed=42: theta=0.3495 val_missed=0.2373 test_missed=0.2248 rec=0.775 spec=0.687 auc=0.815 (8.4s)
+  origin=1 seed=43: theta=0.3260 val_missed=0.2081 test_missed=0.1964 rec=0.804 spec=0.651 auc=0.815 (8.5s)
+  origin=1 seed=44: theta=0.3502 val_missed=0.2386 test_missed=0.2270 rec=0.773 spec=0.688 auc=0.815 (8.4s)
+  origin=1 seed=45: theta=0.3251 val_missed=0.2048 test_missed=0.1935 rec=0.806 spec=0.647 auc=0.815 (8.7s)
+  origin=1 seed=46: theta=0.3634 val_missed=0.2539 test_missed=0.2446 rec=0.755 spec=0.707 auc=0.815 (8.8s)
+  origin=2 seed=42: theta=0.3952 val_missed=0.2784 test_missed=0.2467 rec=0.753 spec=0.708 auc=0.809 (10.8s)
+  origin=2 seed=43: theta=0.3939 val_missed=0.2774 test_missed=0.2439 rec=0.756 spec=0.707 auc=0.809 (11.3s)
+  origin=2 seed=44: theta=0.3707 val_missed=0.2465 test_missed=0.2177 rec=0.782 spec=0.674 auc=0.808 (10.7s)
+  origin=2 seed=45: theta=0.3951 val_missed=0.2792 test_missed=0.2464 rec=0.754 spec=0.710 auc=0.809 (10.8s)
+  origin=2 seed=46: theta=0.3951 val_missed=0.2778 test_missed=0.2463 rec=0.754 spec=0.708 auc=0.809 (10.9s)
+
+Saved C:\Users\asus\.gemini\antigravity\scratch\github_repo\results\rev3\m5_stage1_missrate_runs.csv (15 rows)
+Saved C:\Users\asus\.gemini\antigravity\scratch\github_repo\results\rev3\m5_stage1_missrate_summary.csv
+          metric         mean   std_ddof0            formatted  n_runs
+           theta     0.353345    0.028707        0.353 ± 0.029      15
+ val_missed_frac     0.222270    0.045281        0.222 ± 0.045      15
+test_missed_frac     0.214604    0.025693        0.215 ± 0.026      15
+          recall     0.785396    0.025693        0.785 ± 0.026      15
+       precision     0.609874    0.028357        0.610 ± 0.028      15
+     specificity     0.699094    0.023774        0.699 ± 0.024      15
+         roc_auc     0.826235    0.020474        0.826 ± 0.020      15
+          pr_auc     0.744052    0.010882        0.744 ± 0.011      15
+       n_val_pos 39157.666667 9995.629223 39157.667 ± 9995.629      15
+      n_test_pos 16880.666667 1649.732167 16880.667 ± 1649.732      15
+Total elapsed: 190.7s
