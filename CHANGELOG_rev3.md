@@ -68,3 +68,10 @@
   - `carparts` `SPL(Mixture) − SPL(Hybrid)`: `-0.1180`, two-way 95% CI `[-0.1310, -0.1041]` (excludes 0)
   - `carparts` `SPL(Mixture) − SPL(Soft + ACI)`: `-0.0218`, two-way 95% CI `[-0.0236, -0.0200]` (excludes 0)
   - `carparts` `SPL(Mixture) − SPL(TSB-empirical mixture)`: `-0.0098`, two-way 95% CI `[-0.0123, -0.0072]` (excludes 0).
+
+## F6 — Revision 3 Reports & Documentation (`code/rev3/build_rev3_reports.py`)
+
+- Generated `results/rev3/NUMBERS_CARPARTS_OLD_vs_NEW.md` (full metric-by-metric comparison across `v1_submission`, `rev2` legacy CSV, and `rev3` Snyder 1,046 across main models, Table 5 $\lambda$ ablation, and Table 10 Mixture without TAN; differences `> 0.005` or `> 1%` for CRPS/MIS bolded).
+- Generated `results/rev3/TABLES_FOR_MANUSCRIPT.md` with ready-to-copy `rev3` tables (`ddof = 0`): Tables 6, 7, 8, 5, 10, 11 (filling M5 F2 gate miss rates `0.222 ± 0.045` / `0.215 ± 0.026`), Table 5b timing/memory (`UCI rev2` & `Car Parts rev3`), Upper-Tail Coverage & Shortfall, TSB-Empirical Mixture across all 3 benchmarks, and all 24 rows of Two-Way + One-Way Bootstrap 95% CIs.
+- Generated concise `results/rev3/FINDINGS_rev3.md` summarizing Snyder 1,046 findings (confirming `Hybrid + CQR` explosion, `H-LGBM-TAN (mixture)` lowest SPL, Mondrian CQR stability, and noting `Hard` / `Hurdle-only` slightly lower mean MASE with crossed-zero two-way CI vs. lower RMSSE and lower variance for `Soft`/`Hybrid`), F2 M5 Stage-1 miss rates, F5 TSB-empirical mixture comparisons, and F3 bootstrap conclusions.
+- Updated `README.md` to document the Zenodo `4656022` / Snyder 1,046 Car Parts dataset build, `data/legacy/`, `results/rev2/` + `results/rev3/`, `figures/fig6_timeseries_forecast_rev3.{png,pdf}`, and `code/rev3/` scripts. Do not edit any `.docx` manuscript or response files.

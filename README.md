@@ -77,8 +77,8 @@ H-LGBM-TAN decouples the forecasting problem into distinct occurrence, magnitude
 The architecture was evaluated across three distinct intermittent benchmarks:
 
 1. **UCI Online Retail II**: 200 intermittent series (74,800 daily rows) evaluated across 15 rolling-origin runs (3 origins × 5 seeds; $N = 270,000$ test forecasts). 71.75% zero share, $CV^2 = 35.8$.
-2. **Automotive Car Parts**: Industrial spare-parts inventory dataset exhibiting erratic transaction intervals.
-3. **M5 Walmart Competition**: Scalability benchmark evaluating 500 intermittent retail series.
+2. **Automotive Car Parts (Snyder 1,046 subset)**: 1,046 monthly spare-parts series (53,346 rows; 1998-01 to 2002-03) reconstructed via [build_carparts_snyder.py](code/build_carparts_snyder.py) from the Monash/Zenodo record `4656022` (`car_parts_dataset_with_missing_values.zip`: 2,674 raw series, 2,509 complete 51-month series, 1,046 retained under Snyder, Ord & Beaumont 2012 with $\ge 10$ positive months and $\ge 1$ positive month in the first and last 15 months; 59.05% zero share, $CV^2_+ = 0.561$, 758 series with $>50\%$ zeros and no extra zero-rate filter). Legacy unverified CSV is archived in `data/legacy/`.
+3. **M5 Walmart Competition**: Scalability benchmark evaluating 500 intermittent retail series (plus Stage-1 gate miss-rate and TSB-empirical mixture evaluations in Revision 3).
 
 ### Representative Performance Comparison (UCI Retail)
 
@@ -117,14 +117,24 @@ The architecture was evaluated across three distinct intermittent benchmarks:
 │   ├── mixture_on_lgbm_qr.py  # Mixture coupling ablation without TAN
 │   ├── stage1_diagnostics.py  # Stage 1 ROC/PR and pooled confusion-matrix diagnostics
 │   ├── qn_diagnostic.py       # Conformal quantile calibration diagnostics
-│   ├── plot_ts.py             # Publication 60-day illustrative forecast sequence generator
+│   ├── plot_ts.py             # Publication 60-day illustrative forecast sequence generator (Fig. 6 rev3)
 │   ├── generate_figures.py    # Figure generation pipeline
-│   └── download_carparts.py   # Dataset helper for Car Parts benchmark
+│   ├── build_carparts_snyder.py # Builds data/carparts_snyder1046.csv from Monash/Zenodo 4656022
+│   ├── download_carparts.py   # Legacy helper script
+│   └── rev3/                  # Revision 3 follow-up scripts
+│       ├── m5_stage1_missrate.py    # Stage-1 gate miss rate on M5 (no TAN)
+│       ├── tsb_mixture_baseline.py  # TSB-empirical zero-inflated mixture baseline
+│       ├── bootstrap_two_way.py     # Combined runs x series & one-way cluster bootstraps
+│       └── build_rev3_reports.py    # Generates rev3 comparison, manuscript tables & findings
 ├── data/                      # Clean processed datasets for rapid out-of-the-box execution
 │   ├── uci_online_retail_processed.csv   # Processed UCI retail dataset
-│   ├── carparts.csv                      # Automotive spare parts dataset
-│   └── sample_forecast.csv               # 60-day rolling test sequence (Stock Code 16014)
-├── results/                   # Tabulated experimental metric files (CSV format)
+│   ├── carparts_snyder1046.csv           # Official Snyder (2012) 1,046-series Car Parts subset
+│   ├── sample_forecast.csv               # 60-day rolling test sequence (Stock Code 16014)
+│   └── legacy/                           # Archived unverified legacy CSV + README.md (unused)
+├── results/                   # Tabulated experimental metric files and revision archives
+│   ├── v1_submission/                    # Original submission CSV archive (unchanged)
+│   ├── rev2/                             # Revision 2 outputs (final UCI runs, timing, predictions)
+│   ├── rev3/                             # Revision 3 outputs (Snyder Car Parts, M5 S1, TSB-mix, 2-way bootstrap, reports)
 │   ├── uci_results.csv                   # UCI fold-by-fold results across baselines and variants
 │   ├── carparts_results.csv              # Car Parts benchmark evaluation metrics
 │   ├── m5_results.csv                    # Walmart M5 benchmark metrics
@@ -143,11 +153,15 @@ The architecture was evaluated across three distinct intermittent benchmarks:
 │   ├── fig3_stage1_roc_pr.png            # Figure 3: Stage 1 ROC and PR Diagnostic Curves
 │   ├── fig4_occurrence_confusion_matrix.png # Figure 4: Pooled 270,000-sample Confusion Matrix
 │   ├── fig5_data_sparsity.jpg            # Figure 5: Sparsity & Heavy-Tailed Volatility Distribution
-│   ├── fig6_m5_scalability.png           # Figure 6: M5 Multi-Scale Benchmark & Log-SPL Stability
-│   ├── fig7_timeseries_forecast.png      # Figure 7: 60-Day Illustrative Forecast Sequence
-│   ├── fig7_timeseries_forecast.pdf      # Figure 7 (Vector PDF)
+│   ├── fig6_m5_scalability.png           # M5 Multi-Scale Benchmark & Log-SPL Stability
+│   ├── fig6_timeseries_forecast_rev3.png # Revision 3 two-panel 60-day illustrative forecast (Stock Code 16014)
+│   ├── fig6_timeseries_forecast_rev3.pdf # Revision 3 Figure 6 (Vector PDF)
+│   ├── fig7_timeseries_forecast.png      # Legacy Figure 7: 60-Day Illustrative Forecast Sequence
+│   ├── fig7_timeseries_forecast.pdf      # Legacy Figure 7 (Vector PDF)
 │   ├── architecture_diagram.html         # Interactive visual architecture diagram
 │   └── supplementary/                    # Auxiliary ablation and metric bar charts
+├── CHANGELOG_rev2.md          # Revision 2 changelog
+├── CHANGELOG_rev3.md          # Revision 3 changelog
 ├── requirements.txt           # Python dependency specifications
 └── README.md                  # Project documentation
 ```
@@ -164,14 +178,25 @@ cd h-lgbm-tan-adaptive-conformal-calibration-retail-demand
 pip install -r requirements.txt
 ```
 
-### 2. Run the Main H-LGBM-TAN Pipeline
-Executes rolling-origin cross-validation on the UCI Retail dataset, evaluates coupling mechanisms, and computes conformal prediction intervals:
-
+### 2. Build Datasets & Run Main / Revision 3 Scripts
 ```bash
-python code/H_LGBM_TAN_v4.py
+# Reconstruct official Snyder (2012) 1,046-series Car Parts subset from Zenodo 4656022
+python code/build_carparts_snyder.py
+
+# Run main pipeline (outputs default to results/rev3/; pass --dataset uci or carparts)
+cd code
+python H_LGBM_TAN_v4.py --dataset carparts
+python lambda_ablation.py --dataset carparts
+python mixture_on_lgbm_qr.py --dataset carparts
+
+# Revision 3 analyses & reports
+python rev3/m5_stage1_missrate.py
+python rev3/tsb_mixture_baseline.py --datasets uci carparts m5
+python rev3/bootstrap_two_way.py --datasets uci carparts
+python rev3/build_rev3_reports.py
 ```
 
-### 3. Run Benchmark Baselines
+### 3. Run Additional Deep Learning & Scalability Baselines
 ```bash
 python code/deepar_baseline.py
 python code/tft_baseline.py
@@ -185,7 +210,7 @@ Generate all publication-grade figures:
 # Generate architecture and diagnostic plots
 python code/generate_figures.py
 
-# Generate unclipped 60-day illustrative forecast plot (Figure 7)
+# Generate two-panel calendar-date illustrative forecast plot (fig6_timeseries_forecast_rev3)
 python code/plot_ts.py
 ```
 
