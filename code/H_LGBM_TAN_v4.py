@@ -24,6 +24,7 @@ import argparse
 import time
 import warnings
 from pathlib import Path
+import psutil as _psutil
 
 import numpy as np
 import pandas as pd
@@ -132,8 +133,11 @@ def load_uci_online_retail(cache_dir: str = "./data") -> pd.DataFrame:
     Aggregates to daily sales per StockCode. Filters to items with
     >= 200 days of history and > 50% zero-demand days."""
     cache_path = Path(cache_dir)
-    cache_path.mkdir(parents=True, exist_ok=True)
     csv_cache = cache_path / "uci_online_retail_processed.csv"
+    if not csv_cache.exists() and Path("../data/uci_online_retail_processed.csv").exists():
+        csv_cache = Path("../data/uci_online_retail_processed.csv")
+    elif not csv_cache.exists():
+        cache_path.mkdir(parents=True, exist_ok=True)
 
     if csv_cache.exists():
         print(f"[UCI] Loading cached data from {csv_cache}")
@@ -1244,6 +1248,7 @@ def run_single_split(train_inner, val_df, test_df, train_full, processed_df,
 
     # --- Stage 1: Tree Ensembles ---
     print("Stage 1: Tree Ensembles...")
+    _t_stage1_start = time.perf_counter()
     y_tr_inner_occ = (y_tr_inner > 0).astype(int)
     occ_model = train_occurrence_classifier(X_tr_inner, y_tr_inner_occ, seed=seed)
     p_val = predict_occurrence_prob(occ_model, X_val)
@@ -1252,6 +1257,7 @@ def run_single_split(train_inner, val_df, test_df, train_full, processed_df,
     lgb_m, xgb_m = train_plain_ensemble(X_tr_inner, y_tr_inner, seed=seed)
     w = tune_ensemble_weight(lgb_m, xgb_m, X_val, y_val)
     plain_preds = predict_plain_ensemble(lgb_m, xgb_m, X_test, weight_lgb=w)
+    _t_stage1 = time.perf_counter() - _t_stage1_start
 
     # --- Hurdle-only ablation ---
     gate_test = (p_test >= theta).astype(float)
@@ -1269,8 +1275,10 @@ def run_single_split(train_inner, val_df, test_df, train_full, processed_df,
 
     # --- Hurdle-LGBM-QR baseline ---
     print("Training Hurdle-LGBM Quantile Regressor Baseline...")
+    _t_lgbmqr_start = time.perf_counter()
     lgbm_qr_models = train_lgbm_qr(X_tr_inner[y_tr_inner.values > 0], y_tr_inner[y_tr_inner.values > 0], seed=seed)
     q_preds_lgbm = predict_lgbm_qr(lgbm_qr_models, X_test)
+    _t_lgbmqr = time.perf_counter() - _t_lgbmqr_start
     
     # Apply hard gate (hurdle) to LGBM QR
     q10_lgbm = gate_test * q_preds_lgbm[:, 0]
@@ -1294,6 +1302,9 @@ def run_single_split(train_inner, val_df, test_df, train_full, processed_df,
 
     # --- Stage 2: Deep Learning (TAN) ---
     print(f"  [Split] Training Stage 2 TAN (Hybrid)... SeqLen: {seq_len}")
+    if torch.cuda.is_available():
+        torch.cuda.reset_peak_memory_stats()
+    _t_tan_start = time.perf_counter()
     stage2_model = train_stage2(
         train_df=train_inner,
         val_df=val_df,
@@ -1305,6 +1316,8 @@ def run_single_split(train_inner, val_df, test_df, train_full, processed_df,
     
     combo_df = pd.concat([train_full, test_df]).sort_values(by=['series_id', 'date']).reset_index(drop=True)
     q_preds, m_preds = predict_stage2(stage2_model, device, combo_df, window=seq_len)
+    _t_tan = time.perf_counter() - _t_tan_start
+    _gpu_vram_mb = torch.cuda.max_memory_allocated() / 1024**2 if torch.cuda.is_available() else 0.0
     
     # Extract test rows (using vectorized exact key match, avoiding pandas index bugs)
     combo_df['_row_key'] = list(zip(combo_df['series_id'], combo_df['date']))
@@ -1401,6 +1414,7 @@ def run_single_split(train_inner, val_df, test_df, train_full, processed_df,
     }
 
     # --- Static CQR calibration ---
+    _t_cqr_start = time.perf_counter()
     assert set(val_df['date']).isdisjoint(set(test_df['date'])), \
         "Calibration split overlaps test split - CQR would be invalid."
 
@@ -1508,6 +1522,12 @@ def run_single_split(train_inner, val_df, test_df, train_full, processed_df,
     else:
         Qn_hyb = 0.0
 
+    # --- Item 1: log Qn_hyb and missed-gate fraction (§5.7 diagnostic) ---
+    n_cal = int(cal_occ_mask.sum())
+    miss_frac = float(((gate_val == 0) & cal_occ_mask).sum() / max(n_cal, 1))
+    print(f"  [CQR-HYB] seed={seed}  Qn_hyb={Qn_hyb:+.6f}  cal_n={n_cal}  "
+          f"val_positive_days_missed_by_gate={miss_frac:.3f}")
+
     q10_cqr_hyb, q90_cqr_hyb = apply_conformal_scale(q10_hyb, q90_hyb, gate, Qn_hyb)
     cov_cqr_hyb = stratified_coverage(y_true, q10_cqr_hyb, q90_cqr_hyb)
     decomp_cqr_hyb = decomposed_occurrence_coverage(y_true, q10_cqr_hyb, q90_cqr_hyb, gate)
@@ -1522,6 +1542,8 @@ def run_single_split(train_inner, val_df, test_df, train_full, processed_df,
         "Cov(occ)": cov_cqr_hyb["occurrence"],
         "recall_on_occ": decomp_cqr_hyb["classifier_recall_on_occ_days"],
         "cov_occ_given_gate": decomp_cqr_hyb["cov_occ_given_gate_fired"],
+        "Qn": Qn_hyb,
+        "val_missed_frac": miss_frac,
     }
 
     # --- Adaptive Conformal Inference on HYBRID backbone ---
@@ -1544,7 +1566,18 @@ def run_single_split(train_inner, val_df, test_df, train_full, processed_df,
         "recall_on_occ": decomp_aci_hyb["classifier_recall_on_occ_days"],
         "cov_occ_given_gate": decomp_aci_hyb["cov_occ_given_gate_fired"],
     }
-    
+    _t_cqr = time.perf_counter() - _t_cqr_start
+    _cpu_rss_mb = _psutil.Process().memory_info().rss / 1024**2
+
+    # --- Item 2: stage timing + memory table ---
+    print(f"\n  [TIMING] seed={seed}")
+    print(f"    Stage1 (occ+tree):  {_t_stage1:.1f}s")
+    print(f"    LGBM-QR:            {_t_lgbmqr:.1f}s")
+    print(f"    TAN (train+pred):   {_t_tan:.1f}s")
+    print(f"    CQR/ACI (all):      {_t_cqr:.1f}s")
+    print(f"    CPU RAM (RSS):      {_cpu_rss_mb:.0f} MB")
+    print(f"    GPU VRAM (peak):    {_gpu_vram_mb:.0f} MB")
+
     # --- Dump sample forecast for plot_ts.py ---
     target_series = "16014"
     if target_series in test_df["series_id"].astype(str).values:
@@ -1660,7 +1693,7 @@ def run_full_experiment(dataset: str = "synthetic", **kwargs):
                    "H-LGBM-TAN + CQR", "H-LGBM-TAN + ACI", "H-LGBM-TAN + AgACI",
                    "H-LGBM-TAN Hybrid + CQR", "H-LGBM-TAN Hybrid + ACI", "H-LGBM-TAN (mixture)"] + [f"H-LGBM-TAN + ACI (g={g})" for g in [0.001, 0.005, 0.01, 0.02, 0.05, 0.10]]
     metrics = ["MASE", "RMSSE", "SPL", "CRPS", "MIS", "SPEC", "Cov(all)", "Cov(occ)", "Qn",
-               "val_occ_cov_raw"]
+               "val_occ_cov_raw", "val_missed_frac"]
 
     summary_rows = []
     for model in model_names:
@@ -1807,6 +1840,8 @@ def run_full_experiment(dataset: str = "synthetic", **kwargs):
     # Save results
     filename = "carparts_results.csv" if dataset == "carparts" else "results_summary.csv"
     summary_df.to_csv(filename, index=False)
+    if dataset == "uci":
+        summary_df.to_csv("uci_results.csv", index=False)
 
     # --- B5: Paired Bootstrap CI ---
     print("\n--- B5: Paired Bootstrap CI on MASE ---")
@@ -1899,10 +1934,14 @@ elif __name__ == "__main__":
         CONFIG["uci_n_series"] = args.n_series
 
     kwargs = {}
-    if args.dataset == "csv":
-        if not args.csv_path:
+    if args.dataset in ("csv", "carparts"):
+        if args.csv_path:
+            kwargs["csv_path"] = args.csv_path
+        elif args.dataset == "carparts":
+            default_path = "../data/carparts.csv" if Path("../data/carparts.csv").exists() else "carparts.csv"
+            kwargs["csv_path"] = default_path
+        else:
             parser.error("--csv-path required when --dataset csv")
-        kwargs["csv_path"] = args.csv_path
     elif args.dataset == "m5":
         if not args.m5_dir:
             parser.error("--m5-dir required when --dataset m5")

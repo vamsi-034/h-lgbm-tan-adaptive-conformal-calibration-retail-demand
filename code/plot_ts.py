@@ -87,7 +87,7 @@ def main():
 
     # Annotations with callout arrows
     ax.annotate(
-        "Actual 500; forecast 450;\ninterval [2.9, 105.4]",
+        "Actual 500; forecast 3.4;\ninterval [0.0, 0.0]",
         xy=(6, 520), 
         xytext=(9.2, 1250),
         arrowprops=dict(arrowstyle="->", color="#222222", lw=1.0),
@@ -96,7 +96,7 @@ def main():
     )
 
     ax.annotate(
-        "Actual 4,000; forecast 1,856;\ninterval [0.9, 70.1]",
+        "Actual 4,000; forecast 27.8;\ninterval [0.0, 155.8]",
         xy=(47.8, 3980), 
         xytext=(34.0, 2880),
         arrowprops=dict(arrowstyle="->", color="#222222", lw=1.0),

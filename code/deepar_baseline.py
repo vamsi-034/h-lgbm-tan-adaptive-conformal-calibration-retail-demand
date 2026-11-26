@@ -67,6 +67,23 @@ def run_deepar(dataset_name="synthetic", seed=42, max_epochs=50):
         train_ds, real_cols = format_gluonts_dataset(train_val_df)
         test_ds, _ = format_gluonts_dataset(full_df)
         
+        # --- Item 5: NaN input check before training ---
+        def _check_nan_in_dataset(ds, name):
+            n_nan = 0
+            for entry in ds:
+                target = np.array(entry["target"])
+                n_nan += int(np.sum(~np.isfinite(target)))
+                if "feat_dynamic_real" in entry:
+                    for feat in entry["feat_dynamic_real"]:
+                        n_nan += int(np.sum(~np.isfinite(np.array(feat))))
+            if n_nan > 0:
+                print(f"  [WARN] {name}: {n_nan} NaN/Inf values found in dataset entries")
+            else:
+                print(f"  [INFO] {name}: no NaN/Inf in dataset entries")
+
+        _check_nan_in_dataset(train_ds, f"train_ds origin={origin_idx}")
+        _check_nan_in_dataset(test_ds, f"test_ds origin={origin_idx}")
+
         estimator = DeepAREstimator(
             freq="D",
             prediction_length=test_horizon,
@@ -75,7 +92,7 @@ def run_deepar(dataset_name="synthetic", seed=42, max_epochs=50):
             num_layers=2,
             hidden_size=40,
             lr=3e-4,
-            trainer_kwargs={"max_epochs": max_epochs, "accelerator": "cpu", "gradient_clip_val": 1.0}
+            trainer_kwargs={"max_epochs": max_epochs, "accelerator": "gpu", "devices": 1, "gradient_clip_val": 1.0}
         )
         
         t0 = time.time()

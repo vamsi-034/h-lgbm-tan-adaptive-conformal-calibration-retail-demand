@@ -34,3 +34,5 @@ ENV/
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+code/lightning_logs/

@@ -65,7 +65,7 @@ H-LGBM-TAN decouples the forecasting problem into distinct occurrence, magnitude
 
 ### Key Methodological Contributions
 
-1. **Youden's $J$ Threshold Optimization**: Rather than applying a naive 0.5 decision cutoff that destroys sensitivity under 70%+ zeros, Stage 1 tunes $\theta^*$ via validation Youden's $J$ ($J = \text{TPR} - \text{FPR}$), yielding an optimal operating threshold ($\theta^* = 0.273 \pm 0.030$, $\text{AUC} = 0.808$).
+1. **Youden's $J$ Threshold Optimization**: Rather than applying a naive 0.5 decision cutoff that destroys sensitivity under 70%+ zeros, Stage 1 tunes $\theta^*$ via validation Youden's $J$ ($J = \text{TPR} - \text{FPR}$), yielding an optimal operating threshold ($\theta^* = 0.269 \pm 0.033$, $\text{AUC} = 0.775$).
 2. **Multi-Head BiGRU-TAN**: Uses sequence history (rolling averages, cyclical calendar encodings, historical demand lags) to predict active demand magnitudes without contamination from zero-padded days.
 3. **Conformal Coverage Guarantees**: Integrates online non-conformity updating (ACI) to adapt prediction intervals to distribution drift, ensuring rigorous $(1-\alpha)$ coverage across evaluation folds.
 4. **Occurrence-Conditional Coverage Insights**: Reveals that while conformal calibration achieves nominal 80% unconditional coverage across the full time horizon, occurrence-conditional coverage ($Cov(occ)$) reflects the physical upper boundary of extreme discrete order spikes (e.g., 4,000 units).
@@ -76,7 +76,7 @@ H-LGBM-TAN decouples the forecasting problem into distinct occurrence, magnitude
 
 The architecture was evaluated across three distinct intermittent benchmarks:
 
-1. **UCI Online Retail II**: 500 intermittent series evaluated across 15 rolling-origin folds (3 origins × 5 seeds; $N = 270,000$ test evaluations). 71.75% zero share, $CV^2 = 35.8$.
+1. **UCI Online Retail II**: 200 intermittent series (74,800 daily rows) evaluated across 15 rolling-origin runs (3 origins × 5 seeds; $N = 270,000$ test forecasts). 71.75% zero share, $CV^2 = 35.8$.
 2. **Automotive Car Parts**: Industrial spare-parts inventory dataset exhibiting erratic transaction intervals.
 3. **M5 Walmart Competition**: Scalability benchmark evaluating 500 intermittent retail series.
 
@@ -84,14 +84,14 @@ The architecture was evaluated across three distinct intermittent benchmarks:
 
 | Model Family | Model Variant | MASE (Point) ↓ | SPL (80%) ↓ | Cov(all) | Cov(occ) | MIS ↓ |
 |---|---|:---:|:---:|:---:|:---:|:---:|
-| **Statistical Baselines** | Croston's Method | 1.042 | — | — | — | — |
-| | Syntetos-Boylan (SBA) | 1.018 | — | — | — | — |
-| | Teunter-Syntetos-Babai (TSB)| 0.994 | — | — | — | — |
-| **Deep Learning Baselines** | DeepAR | 0.982 | 0.412 | 0.741 | 0.512 | 84.2 |
-| | Temporal Fusion Transformer| 0.965 | 0.389 | 0.762 | 0.534 | 78.6 |
-| **Proposed Framework** | H-LGBM-TAN (Hard Coupling) | 0.941 | 0.364 | 0.798 | 0.589 | 64.2 |
-| | H-LGBM-TAN (Mixture Coupling)| 0.936 | 0.358 | 0.801 | 0.598 | 61.8 |
-| | **H-LGBM-TAN (Hybrid + ACI)** | **0.932** | **0.349** | **0.802** | **0.604** | **59.4** |
+| **Statistical Baselines** | Croston's Method | 1.309 | — | — | — | — |
+| | Syntetos-Boylan (SBA) | 1.298 | — | — | — | — |
+| | Teunter-Syntetos-Babai (TSB)| 1.329 | — | — | — | — |
+| **Deep Learning Baselines** | DeepAR | 0.959 | 0.431 | 0.829 | 0.582 | 438.5 |
+| | Temporal Fusion Transformer| 0.974 | 0.418 | 0.630 | 0.537 | 446.3 |
+| **Proposed Framework** | H-LGBM-TAN (Hard Coupling) | 0.977 | 0.440 | 0.633 | 0.398 | 465.5 |
+| | H-LGBM-TAN (Mixture Coupling)| 0.943 | 0.430 | 0.774 | 0.452 | 456.7 |
+| | **H-LGBM-TAN (Soft + ACI)** | **0.943** | **0.416** | **0.801** | **0.627** | **403.1** |
 
 * **MASE**: Mean Absolute Scaled Error (lower is better; $< 1.0$ outperforms naive in-sample persistence).
 * **SPL**: Scaled Pinball Loss (probabilistic sharpness).
@@ -113,7 +113,9 @@ The architecture was evaluated across three distinct intermittent benchmarks:
 │   ├── m5_run_500.py          # M5 500-series scalability runner
 │   ├── m5_run_1000.py         # M5 1000-series scalability runner
 │   ├── m5_run_2000.py         # M5 2000-series scalability runner
-│   ├── lambda_ablation.py     # Coupling parameter lambda ablation experiments
+│   ├── lambda_ablation.py     # Loss-weight lambda sensitivity experiments
+│   ├── mixture_on_lgbm_qr.py  # Mixture coupling ablation without TAN
+│   ├── stage1_diagnostics.py  # Stage 1 ROC/PR and pooled confusion-matrix diagnostics
 │   ├── qn_diagnostic.py       # Conformal quantile calibration diagnostics
 │   ├── plot_ts.py             # Publication 60-day illustrative forecast sequence generator
 │   ├── generate_figures.py    # Figure generation pipeline
@@ -131,7 +133,10 @@ The architecture was evaluated across three distinct intermittent benchmarks:
 │   ├── stage1_diagnostics_metrics.csv    # 15-fold Stage 1 classification diagnostics
 │   ├── deepar_uci_results.csv            # DeepAR evaluation outputs
 │   ├── tft_uci_results.csv               # TFT evaluation outputs
-│   └── lambda_ablation_results.csv       # Coupling sensitivity results
+│   ├── mixture_on_lgbm_qr_uci_runs.csv   # UCI Mixture-without-TAN ablation runs
+│   ├── mixture_on_lgbm_qr_carparts_runs.csv # Car Parts Mixture-without-TAN runs
+│   ├── lambda_ablation_uci_results.csv   # UCI 15-run lambda sensitivity results
+│   └── lambda_ablation_carparts_results.csv # Car Parts 15-run lambda sensitivity results
 ├── figures/                   # Publication-ready diagnostic and architectural figures (300 DPI)
 │   ├── fig1_architecture.png             # Figure 1: 3-Stage H-LGBM-TAN Architecture
 │   ├── fig2_workflow.png                 # Figure 2: Experimental Methodology Pipeline
