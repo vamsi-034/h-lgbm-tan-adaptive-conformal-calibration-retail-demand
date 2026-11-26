@@ -10,15 +10,10 @@ import numpy as np
 import pandas as pd
 
 sys.stdout.reconfigure(encoding='utf-8')
-os.chdir(Path(__file__).resolve().parent)
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 N_SERIES = 500
 RANDOM_SEED = 42
-
-print("=" * 70)
-print(f"  M5 FULL EXPERIMENT: {N_SERIES} randomly sampled intermittent series")
-print(f"  Started: {time.strftime('%Y-%m-%d %H:%M:%S')}")
-print("=" * 70)
 
 import H_LGBM_TAN_v4 as pipeline
 
@@ -95,19 +90,25 @@ def load_m5_random_500(m5_dir):
 
 pipeline.load_m5_intermittent = load_m5_random_500
 
-print(f"\n[MAIN] Starting full experiment at {time.strftime('%H:%M:%S')}")
-t_experiment_start = time.time()
+if __name__ == "__main__":
+    os.chdir(Path(__file__).resolve().parent)
+    print("=" * 70)
+    print(f"  M5 FULL EXPERIMENT: {N_SERIES} randomly sampled intermittent series")
+    print(f"  Started: {time.strftime('%Y-%m-%d %H:%M:%S')}")
+    print("=" * 70)
+    print(f"\n[MAIN] Starting full experiment at {time.strftime('%H:%M:%S')}")
+    t_experiment_start = time.time()
 
-try:
-    pipeline.run_full_experiment(dataset="m5", m5_dir="m5_data")
-except Exception as e:
-    import traceback
-    print(f"\n[ERROR] Experiment failed: {e}")
-    traceback.print_exc()
+    try:
+        pipeline.run_full_experiment(dataset="m5", m5_dir="m5_data")
+    except Exception as e:
+        import traceback
+        print(f"\n[ERROR] Experiment failed: {e}")
+        traceback.print_exc()
 
-t_experiment_total = time.time() - t_experiment_start
-print(f"\n{'='*70}")
-print(f"  EXPERIMENT COMPLETE")
-print(f"  Total time: {t_experiment_total:.0f}s ({t_experiment_total/3600:.1f} hours)")
-print(f"  Finished: {time.strftime('%Y-%m-%d %H:%M:%S')}")
-print(f"{'='*70}")
+    t_experiment_total = time.time() - t_experiment_start
+    print(f"\n{'='*70}")
+    print(f"  EXPERIMENT COMPLETE")
+    print(f"  Total time: {t_experiment_total:.0f}s ({t_experiment_total/3600:.1f} hours)")
+    print(f"  Finished: {time.strftime('%Y-%m-%d %H:%M:%S')}")
+    print(f"{'='*70}")

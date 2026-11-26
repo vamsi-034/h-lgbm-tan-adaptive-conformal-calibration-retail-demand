@@ -6,21 +6,23 @@ Hurdle-LGBM-QR quantiles, with NO TAN training. It reproduces the Stage 1 and
 Hurdle-LGBM-QR steps of run_single_split exactly (same splits, seeds, features).
 
 Run from the folder that contains H_LGBM_TAN_v4.py, for example:
-  python mixture_on_lgbm_qr.py --dataset carparts --csv-path ../data/carparts.csv
+  python mixture_on_lgbm_qr.py --dataset carparts --csv-path ../data/carparts_snyder1046.csv
   python mixture_on_lgbm_qr.py --dataset uci
   python mixture_on_lgbm_qr.py --dataset m5 --m5-dir /path/to/m5
 
-Outputs: mixture_on_lgbm_qr_<dataset>_runs.csv (one row per origin x seed) and a
+Outputs: <outdir>/mixture_on_lgbm_qr_<dataset>_runs.csv (one row per origin x seed) and a
 printed mean +/- std table.
 """
 import argparse
 import sys
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
 sys.path.insert(0, ".")
 import H_LGBM_TAN_v4 as P  # noqa: E402
+REPO_ROOT = Path(__file__).resolve().parent.parent
 
 
 def std0(s):
@@ -44,6 +46,7 @@ def main():
     ap.add_argument("--m5-dir", default=None)
     ap.add_argument("--seeds", type=int, nargs="+", default=None)
     ap.add_argument("--n-origins", type=int, default=None)
+    ap.add_argument("--outdir", default=None)
     args = ap.parse_args()
 
     seeds = args.seeds or P.CONFIG["seeds"]
@@ -52,6 +55,9 @@ def main():
     kw = {}
     if args.csv_path:
         kw["csv_path"] = args.csv_path
+    elif args.dataset == "carparts":
+        kw["csv_path"] = "../data/carparts_snyder1046.csv" if Path("../data/carparts_snyder1046.csv").exists() else str(REPO_ROOT / "data" / "carparts_snyder1046.csv")
+        kw["min_zero_frac"] = None
     if args.m5_dir:
         kw["m5_dir"] = args.m5_dir
 
@@ -114,7 +120,9 @@ def main():
             rows.append({"origin": oi, "seed": seed, "model": "Mixture on LGBM-QR", **mq})
 
     out = pd.DataFrame(rows)
-    out_path = f"mixture_on_lgbm_qr_{args.dataset}_runs.csv"
+    out_dir = Path(args.outdir) if args.outdir else (REPO_ROOT / "results" / "rev3")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    out_path = out_dir / f"mixture_on_lgbm_qr_{args.dataset}_runs.csv"
     out.to_csv(out_path, index=False)
 
     # std uses ddof=0 to match the "(std)" columns of results_summary.csv

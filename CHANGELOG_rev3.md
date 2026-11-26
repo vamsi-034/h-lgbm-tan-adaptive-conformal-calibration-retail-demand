@@ -1,0 +1,40 @@
+# Changelog — H-LGBM-TAN Revision 3 (`rev2-rerun`)
+
+## F1 — Rebuild Car Parts from Official Monash/Zenodo 4656022 (Snyder, Ord & Beaumont, 2012)
+
+- **F1.1 (`code/build_carparts_snyder.py` → `data/carparts_snyder1046.csv`):**
+  - Downloaded `car_parts_dataset_with_missing_values.zip` directly from Zenodo record **4656022** (`https://zenodo.org/api/records/4656022/files/car_parts_dataset_with_missing_values.zip/content`).
+  - Parsed `.tsf` preserving original Monash series names and monthly timestamps `1998-01-01` to `2002-03-01` (51 months), mapping missing entries to `NaN`.
+  - **Counts verified:**
+    - Total series: **2,674** (expected 2,674)
+    - Missing (`NaN`) cells: **6,122** (expected ~6,122)
+    - Complete series (all 51 months non-missing): **2,509** (expected 2,509)
+    - Snyder, Ord & Beaumont (2012, *IJF* 28(2), 485–496) subset (`>= 10` positive months, `>= 1` positive month in first 15 months, `>= 1` in last 15 months): **1,046** (expected 1,046).
+  - **Dataset statistics (`data/carparts_snyder1046.csv`):**
+    - Rows: `53,346` (`1,046 × 51`)
+    - Overall zero share: `0.590485` (`59.05%`)
+    - CV² of positive demands: `0.5613` (`ddof=1`) / `0.5612` (`ddof=0`)
+    - Positive months per series: `min = 10`, `max = 38`
+    - Series with >50% zeros: `758 / 1,046`
+    - Sales mean / max: `0.8016` / `23`
+  - **Legacy quarantine:** Moved old `data/carparts.csv` to `data/legacy/carparts_unknown_source.csv` with `data/legacy/README.md` documenting why it is unused and retained only for first-submission traceability.
+- **F1.2 (Code updates):**
+  - Added `min_zero_frac=None` switch to `load_carparts_csv` (`code/H_LGBM_TAN_v4.py`); keeps all 1,046 Snyder series when `min_zero_frac=None` and logs `758 of 1,046` series with >50% zeros.
+  - Updated default Car Parts paths to `../data/carparts_snyder1046.csv` and default output dir to `--outdir ../results/rev3` in `H_LGBM_TAN_v4.py`, `lambda_ablation.py`, and `mixture_on_lgbm_qr.py`.
+  - Added `code/car_parts_data/` to `.gitignore`.
+- **F1.3 (Car Parts re-runs on `carparts_snyder1046.csv`):**
+  - Single-split check (`--seeds 42 --n-origins 1`): **PASS** (`1,046` series, finite metrics across all models and Mondrian variants).
+  - **Car Parts rolling-origin dates** (40,794 rows after `build_features(..., frequency="monthly")` + `dropna`, spanning `1999-01-01` .. `2002-03-01`; `val` = last 15% of training, `test_horizon` = 6 months, `seq_len` = 12):
+    - Origin 1 (`2000-12-01`): `train_inner` `1999-01-01..2000-07-01` (19,874 rows), `val` `2000-08-01..2000-11-01` (4,184), `test` `2000-12-01..2001-05-01` (6,276)
+    - Origin 2 (`2001-05-01`): `train_inner` `1999-01-01..2000-11-01` (24,058 rows), `val` `2000-12-01..2001-04-01` (5,230), `test` `2001-05-01..2001-10-01` (6,276)
+    - Origin 3 (`2001-10-01`): `train_inner` `1999-01-01..2001-04-01` (29,288 rows), `val` `2001-05-01..2001-09-01` (5,230), `test` `2001-10-01..2002-03-01` (6,276)
+  - Completed full 15-run `H_LGBM_TAN_v4.py --dataset carparts`, 45-run `lambda_ablation.py --dataset carparts` (`λ=0.1/0.5/0.9`: SPL `0.491/0.489/0.493`, MSE `2.289/2.283/2.312`), and 15-run `mixture_on_lgbm_qr.py --dataset carparts` (`Mixture on LGBM-QR` SPL `0.184`, CRPS `0.363`, Cov(all) `0.938`, Cov(occ) `0.796`).
+
+---
+
+## F4 — Fixed Fig. 6 (`code/plot_ts.py` → `figures/fig6_timeseries_forecast_rev3.{png,pdf}`)
+
+- Updated `code/plot_ts.py` using `results/rev2/sample_forecast_16014.csv` (UCI not re-run):
+  - Labels updated to `"Mixture coupling: $[0, Q_{0.90}]$ (one-sided 90% upper bound)"`, `"Soft + ACI: 80% interval"`, `"Point forecast ($\\hat{p}$-weighted ensemble)"`, and `"Actual demand"`.
+  - Stacked two-panel layout sharing calendar date x-axis (`%d %b`, x-label `Date (2010)`): panel (a) full linear scale with annotations on `17 Sep` (500) and `29 Oct` (4,000); panel (b) zoomed `0–200` scale showing `fill_between(..., step="mid")` bands clearly.
+  - Saved `figures/fig6_timeseries_forecast_rev3.png` (300 dpi) and `.pdf`, preserving `rev2` figure files.

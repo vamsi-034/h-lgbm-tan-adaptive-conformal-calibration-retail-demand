@@ -1,0 +1,476 @@
+﻿Loading dataset: carparts
+[load_carparts] Loaded all 1046 series from carparts_snyder1046.csv (no zero-rate filter; 758 of 1046 series have >50% zeros).
+Building features... (Frequency: monthly)
+Rolling-origin CV: 3 origins
+  Origin 1: train=24058, val=4184, test=6276, date=2000-12-01
+  Origin 2: train=29288, val=5230, test=6276, date=2001-05-01
+  Origin 3: train=34518, val=5230, test=6276, date=2001-10-01
+
+--- Origin 1/3, Seed 42 ---
+  [Split] Inner train: 19874 rows, Val: 4184, Test: 6276
+Running baselines...
+Running naive probabilistic...
+Stage 1: Tree Ensembles...
+Training Hurdle-LGBM Quantile Regressor Baseline...
+  [Split] Training Stage 2 TAN (Hybrid)... SeqLen: 12
+  [Stage2] epoch 1/60  train=0.5254
+  [Stage2] epoch 10/60  train=0.2693
+  [Stage2] epoch 20/60  train=0.2622
+  [Stage2] epoch 30/60  train=0.2619
+  [Stage2] epoch 40/60  train=0.2556
+  [Stage2] epoch 50/60  train=0.2570
+  [Stage2] epoch 60/60  train=0.2483
+  [CQR] seed=42  Qn=-0.000705  cal_n=1539  target=0.80
+  [CQR-HYB] seed=42  Qn_hyb=+1000.000000  cal_n=1539  val_missed=0.405  test_missed=0.473
+
+  [TIMING] seed=42
+    Stage1 fit / pred:  6.12s / 0.187s (lat=29.8 ms/1k)
+    LGBM-QR fit / pred: 2.61s / 0.163s
+    TAN fit/val/test:   64.6s / 16.2s / 23.6s (lat=3754.7 ms/1k)
+    Calibration (all):  62.0s
+    Hurdle / Full / X:  6.31s / 172.6s / 27.4x
+    CPU RAM (RSS):      1083 MB | GPU VRAM (peak): 37 MB
+--- Origin 1/3, Seed 43 ---
+  [Split] Inner train: 19874 rows, Val: 4184, Test: 6276
+Running baselines...
+Running naive probabilistic...
+Stage 1: Tree Ensembles...
+Training Hurdle-LGBM Quantile Regressor Baseline...
+  [Split] Training Stage 2 TAN (Hybrid)... SeqLen: 12
+  [Stage2] epoch 1/60  train=0.6083
+  [Stage2] epoch 10/60  train=0.2689
+  [Stage2] epoch 20/60  train=0.2639
+  [Stage2] epoch 30/60  train=0.2576
+  [Stage2] epoch 40/60  train=0.2562
+  [Stage2] epoch 50/60  train=0.2508
+  [Stage2] epoch 60/60  train=0.2503
+  [CQR] seed=43  Qn=+0.000146  cal_n=1539  target=0.80
+  [CQR-HYB] seed=43  Qn_hyb=+1000.000000  cal_n=1539  val_missed=0.385  test_missed=0.420
+
+  [TIMING] seed=43
+    Stage1 fit / pred:  5.41s / 0.186s (lat=29.7 ms/1k)
+    LGBM-QR fit / pred: 2.91s / 0.185s
+    TAN fit/val/test:   60.3s / 16.2s / 23.1s (lat=3678.2 ms/1k)
+    Calibration (all):  59.3s
+    Hurdle / Full / X:  5.60s / 164.4s / 29.4x
+    CPU RAM (RSS):      617 MB | GPU VRAM (peak): 37 MB
+--- Origin 1/3, Seed 44 ---
+  [Split] Inner train: 19874 rows, Val: 4184, Test: 6276
+Running baselines...
+Running naive probabilistic...
+Stage 1: Tree Ensembles...
+Training Hurdle-LGBM Quantile Regressor Baseline...
+  [Split] Training Stage 2 TAN (Hybrid)... SeqLen: 12
+  [Stage2] epoch 1/60  train=0.4730
+  [Stage2] epoch 10/60  train=0.2661
+  [Stage2] epoch 20/60  train=0.2617
+  [Stage2] epoch 30/60  train=0.2591
+  [Stage2] epoch 40/60  train=0.2568
+  [Stage2] epoch 50/60  train=0.2544
+  [Stage2] epoch 60/60  train=0.2538
+  [CQR] seed=44  Qn=+0.000829  cal_n=1539  target=0.80
+  [CQR-HYB] seed=44  Qn_hyb=+1000.000000  cal_n=1539  val_missed=0.444  test_missed=0.514
+
+  [TIMING] seed=44
+    Stage1 fit / pred:  4.96s / 0.164s (lat=26.1 ms/1k)
+    LGBM-QR fit / pred: 2.42s / 0.156s
+    TAN fit/val/test:   60.7s / 16.1s / 23.4s (lat=3722.9 ms/1k)
+    Calibration (all):  51.6s
+    Hurdle / Full / X:  5.13s / 157.0s / 30.6x
+    CPU RAM (RSS):      605 MB | GPU VRAM (peak): 37 MB
+--- Origin 1/3, Seed 45 ---
+  [Split] Inner train: 19874 rows, Val: 4184, Test: 6276
+Running baselines...
+Running naive probabilistic...
+Stage 1: Tree Ensembles...
+Training Hurdle-LGBM Quantile Regressor Baseline...
+  [Split] Training Stage 2 TAN (Hybrid)... SeqLen: 12
+  [Stage2] epoch 1/60  train=0.4872
+  [Stage2] epoch 10/60  train=0.2659
+  [Stage2] epoch 20/60  train=0.2631
+  [Stage2] epoch 30/60  train=0.2603
+  [Stage2] epoch 40/60  train=0.2576
+  [Stage2] epoch 50/60  train=0.2530
+  [Stage2] epoch 60/60  train=0.2507
+  [CQR] seed=45  Qn=-0.004664  cal_n=1539  target=0.80
+  [CQR-HYB] seed=45  Qn_hyb=+1000.000000  cal_n=1539  val_missed=0.502  test_missed=0.597
+
+  [TIMING] seed=45
+    Stage1 fit / pred:  2.62s / 0.082s (lat=13.0 ms/1k)
+    LGBM-QR fit / pred: 1.25s / 0.118s
+    TAN fit/val/test:   31.4s / 7.7s / 11.3s (lat=1795.4 ms/1k)
+    Calibration (all):  20.9s
+    Hurdle / Full / X:  2.70s / 73.9s / 27.3x
+    CPU RAM (RSS):      606 MB | GPU VRAM (peak): 37 MB
+--- Origin 1/3, Seed 46 ---
+  [Split] Inner train: 19874 rows, Val: 4184, Test: 6276
+Running baselines...
+Running naive probabilistic...
+Stage 1: Tree Ensembles...
+Training Hurdle-LGBM Quantile Regressor Baseline...
+  [Split] Training Stage 2 TAN (Hybrid)... SeqLen: 12
+  [Stage2] epoch 1/60  train=0.4800
+  [Stage2] epoch 10/60  train=0.2661
+  [Stage2] epoch 20/60  train=0.2611
+  [Stage2] epoch 30/60  train=0.2578
+  [Stage2] epoch 40/60  train=0.2567
+  [Stage2] epoch 50/60  train=0.2546
+  [Stage2] epoch 60/60  train=0.2517
+  [CQR] seed=46  Qn=+0.001066  cal_n=1539  target=0.80
+  [CQR-HYB] seed=46  Qn_hyb=+1000.000000  cal_n=1539  val_missed=0.400  test_missed=0.479
+
+  [TIMING] seed=46
+    Stage1 fit / pred:  2.49s / 0.085s (lat=13.5 ms/1k)
+    LGBM-QR fit / pred: 1.10s / 0.088s
+    TAN fit/val/test:   32.0s / 7.7s / 11.3s (lat=1795.1 ms/1k)
+    Calibration (all):  21.2s
+    Hurdle / Full / X:  2.58s / 74.7s / 29.0x
+    CPU RAM (RSS):      608 MB | GPU VRAM (peak): 37 MB
+--- Origin 2/3, Seed 42 ---
+  [Split] Inner train: 24058 rows, Val: 5230, Test: 6276
+Running baselines...
+Running naive probabilistic...
+Stage 1: Tree Ensembles...
+Training Hurdle-LGBM Quantile Regressor Baseline...
+  [Split] Training Stage 2 TAN (Hybrid)... SeqLen: 12
+  [Stage2] epoch 1/60  train=0.4524
+  [Stage2] epoch 10/60  train=0.2707
+  [Stage2] epoch 20/60  train=0.2643
+  [Stage2] epoch 30/60  train=0.2565
+  [Stage2] epoch 40/60  train=0.2545
+  [Stage2] epoch 50/60  train=0.2671
+  [Stage2] epoch 60/60  train=0.2503
+  [CQR] seed=42  Qn=+0.000455  cal_n=1802  target=0.80
+  [CQR-HYB] seed=42  Qn_hyb=+1000.000000  cal_n=1802  val_missed=0.406  test_missed=0.435
+
+  [TIMING] seed=42
+    Stage1 fit / pred:  2.89s / 0.089s (lat=14.1 ms/1k)
+    LGBM-QR fit / pred: 1.21s / 0.079s
+    TAN fit/val/test:   58.1s / 7.8s / 9.4s (lat=1491.6 ms/1k)
+    Calibration (all):  19.7s
+    Hurdle / Full / X:  2.98s / 98.0s / 32.9x
+    CPU RAM (RSS):      494 MB | GPU VRAM (peak): 37 MB
+--- Origin 2/3, Seed 43 ---
+  [Split] Inner train: 24058 rows, Val: 5230, Test: 6276
+Running baselines...
+Running naive probabilistic...
+Stage 1: Tree Ensembles...
+Training Hurdle-LGBM Quantile Regressor Baseline...
+  [Split] Training Stage 2 TAN (Hybrid)... SeqLen: 12
+  [Stage2] epoch 1/60  train=0.4966
+  [Stage2] epoch 10/60  train=0.2693
+  [Stage2] epoch 20/60  train=0.2619
+  [Stage2] epoch 30/60  train=0.2588
+  [Stage2] epoch 40/60  train=0.2595
+  [Stage2] epoch 50/60  train=0.2538
+  [Stage2] epoch 60/60  train=0.2535
+  [CQR] seed=43  Qn=-0.012607  cal_n=1802  target=0.80
+  [CQR-HYB] seed=43  Qn_hyb=+1000.000000  cal_n=1802  val_missed=0.540  test_missed=0.588
+
+  [TIMING] seed=43
+    Stage1 fit / pred:  2.26s / 0.078s (lat=12.4 ms/1k)
+    LGBM-QR fit / pred: 0.96s / 0.105s
+    TAN fit/val/test:   36.1s / 7.6s / 9.1s (lat=1450.4 ms/1k)
+    Calibration (all):  19.3s
+    Hurdle / Full / X:  2.33s / 74.4s / 31.9x
+    CPU RAM (RSS):      492 MB | GPU VRAM (peak): 37 MB
+--- Origin 2/3, Seed 44 ---
+  [Split] Inner train: 24058 rows, Val: 5230, Test: 6276
+Running baselines...
+Running naive probabilistic...
+Stage 1: Tree Ensembles...
+Training Hurdle-LGBM Quantile Regressor Baseline...
+  [Split] Training Stage 2 TAN (Hybrid)... SeqLen: 12
+  [Stage2] epoch 1/60  train=0.4020
+  [Stage2] epoch 10/60  train=0.2690
+  [Stage2] epoch 20/60  train=0.2656
+  [Stage2] epoch 30/60  train=0.2592
+  [Stage2] epoch 40/60  train=0.2569
+  [Stage2] epoch 50/60  train=0.2585
+  [Stage2] epoch 60/60  train=0.2543
+  [CQR] seed=44  Qn=-0.006847  cal_n=1802  target=0.80
+  [CQR-HYB] seed=44  Qn_hyb=+2000.000000  cal_n=1802  val_missed=0.557  test_missed=0.597
+
+  [TIMING] seed=44
+    Stage1 fit / pred:  2.44s / 0.082s (lat=13.0 ms/1k)
+    LGBM-QR fit / pred: 1.04s / 0.063s
+    TAN fit/val/test:   36.3s / 7.7s / 9.3s (lat=1481.4 ms/1k)
+    Calibration (all):  19.7s
+    Hurdle / Full / X:  2.52s / 75.5s / 29.9x
+    CPU RAM (RSS):      493 MB | GPU VRAM (peak): 37 MB
+--- Origin 2/3, Seed 45 ---
+  [Split] Inner train: 24058 rows, Val: 5230, Test: 6276
+Running baselines...
+Running naive probabilistic...
+Stage 1: Tree Ensembles...
+Training Hurdle-LGBM Quantile Regressor Baseline...
+  [Split] Training Stage 2 TAN (Hybrid)... SeqLen: 12
+  [Stage2] epoch 1/60  train=0.4170
+  [Stage2] epoch 10/60  train=0.2669
+  [Stage2] epoch 20/60  train=0.2626
+  [Stage2] epoch 30/60  train=0.2576
+  [Stage2] epoch 40/60  train=0.2539
+  [Stage2] epoch 50/60  train=0.2522
+  [Stage2] epoch 60/60  train=0.2507
+  [CQR] seed=45  Qn=-0.004718  cal_n=1802  target=0.80
+  [CQR-HYB] seed=45  Qn_hyb=+1000.000000  cal_n=1802  val_missed=0.535  test_missed=0.573
+
+  [TIMING] seed=45
+    Stage1 fit / pred:  2.28s / 0.069s (lat=11.0 ms/1k)
+    LGBM-QR fit / pred: 1.04s / 0.080s
+    TAN fit/val/test:   36.5s / 7.8s / 9.5s (lat=1514.0 ms/1k)
+    Calibration (all):  19.9s
+    Hurdle / Full / X:  2.35s / 76.0s / 32.4x
+    CPU RAM (RSS):      492 MB | GPU VRAM (peak): 37 MB
+--- Origin 2/3, Seed 46 ---
+  [Split] Inner train: 24058 rows, Val: 5230, Test: 6276
+Running baselines...
+Running naive probabilistic...
+Stage 1: Tree Ensembles...
+Training Hurdle-LGBM Quantile Regressor Baseline...
+  [Split] Training Stage 2 TAN (Hybrid)... SeqLen: 12
+  [Stage2] epoch 1/60  train=0.4121
+  [Stage2] epoch 10/60  train=0.2719
+  [Stage2] epoch 20/60  train=0.2639
+  [Stage2] epoch 30/60  train=0.2613
+  [Stage2] epoch 40/60  train=0.2558
+  [Stage2] epoch 50/60  train=0.2544
+  [Stage2] epoch 60/60  train=0.2531
+  [CQR] seed=46  Qn=-0.006477  cal_n=1802  target=0.80
+  [CQR-HYB] seed=46  Qn_hyb=+1000.000000  cal_n=1802  val_missed=0.531  test_missed=0.574
+
+  [TIMING] seed=46
+    Stage1 fit / pred:  2.20s / 0.080s (lat=12.7 ms/1k)
+    LGBM-QR fit / pred: 1.06s / 0.067s
+    TAN fit/val/test:   36.3s / 7.7s / 9.4s (lat=1500.2 ms/1k)
+    Calibration (all):  19.6s
+    Hurdle / Full / X:  2.28s / 75.3s / 33.0x
+    CPU RAM (RSS):      490 MB | GPU VRAM (peak): 37 MB
+--- Origin 3/3, Seed 42 ---
+  [Split] Inner train: 29288 rows, Val: 5230, Test: 6276
+Running baselines...
+Running naive probabilistic...
+Stage 1: Tree Ensembles...
+Training Hurdle-LGBM Quantile Regressor Baseline...
+  [Split] Training Stage 2 TAN (Hybrid)... SeqLen: 12
+  [Stage2] epoch 1/60  train=0.4011
+  [Stage2] epoch 10/60  train=0.2642
+  [Stage2] epoch 20/60  train=0.2557
+  [Stage2] epoch 30/60  train=0.2527
+  [Stage2] epoch 40/60  train=0.2509
+  [Stage2] epoch 50/60  train=0.2497
+  [Stage2] epoch 60/60  train=0.2476
+  [CQR] seed=42  Qn=-0.002530  cal_n=1668  target=0.80
+  [CQR-HYB] seed=42  Qn_hyb=+1000.000000  cal_n=1668  val_missed=0.529  test_missed=0.689
+
+  [TIMING] seed=42
+    Stage1 fit / pred:  2.47s / 0.078s (lat=12.4 ms/1k)
+    LGBM-QR fit / pred: 1.13s / 0.079s
+    TAN fit/val/test:   51.3s / 7.6s / 9.3s (lat=1475.2 ms/1k)
+    Calibration (all):  20.0s
+    Hurdle / Full / X:  2.54s / 90.7s / 35.7x
+    CPU RAM (RSS):      500 MB | GPU VRAM (peak): 37 MB
+--- Origin 3/3, Seed 43 ---
+  [Split] Inner train: 29288 rows, Val: 5230, Test: 6276
+Running baselines...
+Running naive probabilistic...
+Stage 1: Tree Ensembles...
+Training Hurdle-LGBM Quantile Regressor Baseline...
+  [Split] Training Stage 2 TAN (Hybrid)... SeqLen: 12
+  [Stage2] epoch 1/60  train=0.4333
+  [Stage2] epoch 10/60  train=0.2635
+  [Stage2] epoch 20/60  train=0.2566
+  [Stage2] epoch 30/60  train=0.2534
+  [Stage2] epoch 40/60  train=0.2499
+  [Stage2] epoch 50/60  train=0.2481
+  [Stage2] epoch 60/60  train=0.2461
+  [CQR] seed=43  Qn=-0.005556  cal_n=1668  target=0.80
+  [CQR-HYB] seed=43  Qn_hyb=+2000.000000  cal_n=1668  val_missed=0.603  test_missed=0.753
+
+  [TIMING] seed=43
+    Stage1 fit / pred:  2.42s / 0.065s (lat=10.3 ms/1k)
+    LGBM-QR fit / pred: 1.13s / 0.084s
+    TAN fit/val/test:   50.8s / 7.8s / 9.5s (lat=1506.6 ms/1k)
+    Calibration (all):  20.4s
+    Hurdle / Full / X:  2.49s / 91.0s / 36.6x
+    CPU RAM (RSS):      499 MB | GPU VRAM (peak): 37 MB
+--- Origin 3/3, Seed 44 ---
+  [Split] Inner train: 29288 rows, Val: 5230, Test: 6276
+Running baselines...
+Running naive probabilistic...
+Stage 1: Tree Ensembles...
+Training Hurdle-LGBM Quantile Regressor Baseline...
+  [Split] Training Stage 2 TAN (Hybrid)... SeqLen: 12
+  [Stage2] epoch 1/60  train=0.3626
+  [Stage2] epoch 10/60  train=0.2634
+  [Stage2] epoch 20/60  train=0.2577
+  [Stage2] epoch 30/60  train=0.2562
+  [Stage2] epoch 40/60  train=0.2524
+  [Stage2] epoch 50/60  train=0.2492
+  [Stage2] epoch 60/60  train=0.2484
+  [CQR] seed=44  Qn=-0.004807  cal_n=1668  target=0.80
+  [CQR-HYB] seed=44  Qn_hyb=+1000.000000  cal_n=1668  val_missed=0.556  test_missed=0.724
+
+  [TIMING] seed=44
+    Stage1 fit / pred:  2.51s / 0.097s (lat=15.4 ms/1k)
+    LGBM-QR fit / pred: 1.17s / 0.106s
+    TAN fit/val/test:   50.5s / 7.9s / 9.3s (lat=1478.2 ms/1k)
+    Calibration (all):  20.1s
+    Hurdle / Full / X:  2.61s / 90.3s / 34.6x
+    CPU RAM (RSS):      499 MB | GPU VRAM (peak): 37 MB
+--- Origin 3/3, Seed 45 ---
+  [Split] Inner train: 29288 rows, Val: 5230, Test: 6276
+Running baselines...
+Running naive probabilistic...
+Stage 1: Tree Ensembles...
+Training Hurdle-LGBM Quantile Regressor Baseline...
+  [Split] Training Stage 2 TAN (Hybrid)... SeqLen: 12
+  [Stage2] epoch 1/60  train=0.3722
+  [Stage2] epoch 10/60  train=0.2623
+  [Stage2] epoch 20/60  train=0.2556
+  [Stage2] epoch 30/60  train=0.2523
+  [Stage2] epoch 40/60  train=0.2518
+  [Stage2] epoch 50/60  train=0.2492
+  [Stage2] epoch 60/60  train=0.2485
+  [CQR] seed=45  Qn=-0.006351  cal_n=1668  target=0.80
+  [CQR-HYB] seed=45  Qn_hyb=+1000.000000  cal_n=1668  val_missed=0.487  test_missed=0.677
+
+  [TIMING] seed=45
+    Stage1 fit / pred:  2.41s / 0.064s (lat=10.2 ms/1k)
+    LGBM-QR fit / pred: 1.08s / 0.079s
+    TAN fit/val/test:   50.3s / 7.8s / 9.3s (lat=1475.5 ms/1k)
+    Calibration (all):  20.2s
+    Hurdle / Full / X:  2.47s / 90.0s / 36.4x
+    CPU RAM (RSS):      501 MB | GPU VRAM (peak): 37 MB
+--- Origin 3/3, Seed 46 ---
+  [Split] Inner train: 29288 rows, Val: 5230, Test: 6276
+Running baselines...
+Running naive probabilistic...
+Stage 1: Tree Ensembles...
+Training Hurdle-LGBM Quantile Regressor Baseline...
+  [Split] Training Stage 2 TAN (Hybrid)... SeqLen: 12
+  [Stage2] epoch 1/60  train=0.3672
+  [Stage2] epoch 10/60  train=0.2631
+  [Stage2] epoch 20/60  train=0.2568
+  [Stage2] epoch 30/60  train=0.2536
+  [Stage2] epoch 40/60  train=0.2520
+  [Stage2] epoch 50/60  train=0.2500
+  [Stage2] epoch 60/60  train=0.2468
+  [CQR] seed=46  Qn=-0.006412  cal_n=1668  target=0.80
+  [CQR-HYB] seed=46  Qn_hyb=+1000.000000  cal_n=1668  val_missed=0.482  test_missed=0.652
+
+  [TIMING] seed=46
+    Stage1 fit / pred:  2.35s / 0.077s (lat=12.3 ms/1k)
+    LGBM-QR fit / pred: 1.17s / 0.103s
+    TAN fit/val/test:   50.2s / 7.7s / 9.5s (lat=1509.8 ms/1k)
+    Calibration (all):  20.2s
+    Hurdle / Full / X:  2.43s / 90.0s / 37.0x
+    CPU RAM (RSS):      501 MB | GPU VRAM (peak): 37 MB
+
+================================================================================
+RESULTS SUMMARY
+================================================================================
+
+--- Point Forecast Metrics ---
+                           Model  MASE (mean)  MASE (std)  MASE (ci_low)  MASE (ci_high)  RMSSE (mean)  RMSSE (std)  SPEC (mean)  SPEC (std)
+                         Croston     0.766365    0.029462       0.748056        0.779092      0.629269     0.029613     2.987944    0.337793
+                             SBA     0.718633    0.031448       0.700154        0.732215      0.612950     0.030534     3.172683    0.368154
+                             TSB     0.701301    0.042012       0.677210        0.719279      0.617549     0.031986     3.162905    0.352612
+                     Naive Prob.     0.833636    0.025606       0.821411        0.847086      0.657674     0.031507     2.820833    0.308899
+                      Plain Ens.     0.749910    0.024872       0.735815        0.761088      0.612552     0.028102     3.132428    0.326647
+                     Hurdle-only     0.582261    0.066460       0.546771        0.614728      0.644886     0.030874     3.724245    0.363135
+                  Hurdle-LGBM-QR     0.639262    0.084794       0.595973        0.678233      0.678191     0.038439     3.480618    0.299776
+               H-LGBM-TAN (hard)     0.582261    0.066460       0.547625        0.613702      0.644886     0.030874     3.724245    0.363135
+               H-LGBM-TAN (soft)     0.593893    0.046021       0.567006        0.613822      0.622693     0.034252     3.916500    0.465266
+             H-LGBM-TAN (hybrid)     0.593893    0.046021       0.566879        0.613909      0.622693     0.034252     3.916500    0.465266
+                H-LGBM-TAN + CQR     0.593893    0.046021       0.568274        0.613828      0.622693     0.034252     3.916500    0.465266
+                H-LGBM-TAN + ACI     0.593893    0.046021       0.568204        0.615065      0.622693     0.034252     3.916500    0.465266
+              H-LGBM-TAN + AgACI     0.593893    0.046021       0.568281        0.615139      0.622693     0.034252     3.916500    0.465266
+         H-LGBM-TAN Hybrid + CQR     0.593893    0.046021       0.568260        0.613818      0.622693     0.034252     3.916500    0.465266
+         H-LGBM-TAN Hybrid + ACI     0.593893    0.046021       0.566932        0.615042      0.622693     0.034252     3.916500    0.465266
+H-LGBM-TAN Hybrid + Mondrian CQR     0.593893    0.046021       0.568386        0.615148      0.622693     0.034252     3.916500    0.465266
+  H-LGBM-TAN Soft + Mondrian CQR     0.593893    0.046021       0.567967        0.615084      0.622693     0.034252     3.916500    0.465266
+            H-LGBM-TAN (mixture)     0.593893    0.046021       0.566896        0.613703      0.622693     0.034252     3.916500    0.465266
+      H-LGBM-TAN + ACI (g=0.001)          NaN         NaN            NaN             NaN           NaN          NaN          NaN         NaN
+      H-LGBM-TAN + ACI (g=0.005)          NaN         NaN            NaN             NaN           NaN          NaN          NaN         NaN
+       H-LGBM-TAN + ACI (g=0.01)          NaN         NaN            NaN             NaN           NaN          NaN          NaN         NaN
+       H-LGBM-TAN + ACI (g=0.02)          NaN         NaN            NaN             NaN           NaN          NaN          NaN         NaN
+       H-LGBM-TAN + ACI (g=0.05)          NaN         NaN            NaN             NaN           NaN          NaN          NaN         NaN
+        H-LGBM-TAN + ACI (g=0.1)          NaN         NaN            NaN             NaN           NaN          NaN          NaN         NaN
+
+--- Probabilistic Forecast Metrics ---
+                           Model  SPL (mean)  SPL (std)  CRPS (mean)  CRPS (std)  MIS (mean)  MIS (std)  Cov(all) (mean)  Cov(all) (std)  Cov(occ) (mean)  Cov(occ) (std)
+                     Naive Prob.    0.240707   0.009257     0.474001    0.031500    3.006911   0.231291         0.840344        0.013857         0.707723        0.011879
+                  Hurdle-LGBM-QR    0.302736   0.035764     0.597333    0.085618    5.804997   0.785343         0.599012        0.053180         0.373007        0.093758
+               H-LGBM-TAN (hard)    0.301309   0.036028     0.594447    0.085130    5.840284   0.805768         0.586637        0.067583         0.336033        0.077973
+               H-LGBM-TAN (soft)    0.285958   0.009773     0.562974    0.033812    5.150666   0.258279         0.107191        0.028666         0.347892        0.071137
+             H-LGBM-TAN (hybrid)    0.301309   0.036028     0.594447    0.085130    5.840284   0.805768         0.586637        0.067583         0.336033        0.077973
+                H-LGBM-TAN + CQR    0.286652   0.009610     0.564320    0.033344    5.170855   0.249440         0.106533        0.028576         0.345620        0.070481
+                H-LGBM-TAN + ACI    0.205053   0.011473     0.403939    0.033135    2.765149   0.243550         0.799692        0.000443         0.656335        0.024727
+              H-LGBM-TAN + AgACI    0.204911   0.011490     0.403662    0.033162    2.760993   0.243839         0.806809        0.001875         0.659222        0.023706
+         H-LGBM-TAN Hybrid + CQR   26.571650   8.843670    52.493502   17.873202  784.326109 267.791749         0.945751        0.014226         0.821132        0.046342
+         H-LGBM-TAN Hybrid + ACI   26.571650   8.843670    52.493502   17.873202  784.326109 267.791749         0.945751        0.014226         0.821132        0.046342
+H-LGBM-TAN Hybrid + Mondrian CQR    0.213167   0.023876     0.420477    0.057097    3.230733   0.386006         0.868589        0.046629         0.780448        0.020722
+  H-LGBM-TAN Soft + Mondrian CQR    0.207722   0.011154     0.409156    0.032425    2.843403   0.232381         0.827406        0.023235         0.670199        0.010679
+            H-LGBM-TAN (mixture)    0.183295   0.013021     0.361226    0.035042    2.831163   0.180873         0.934523        0.011429         0.784695        0.026678
+      H-LGBM-TAN + ACI (g=0.001)         NaN        NaN          NaN         NaN         NaN        NaN         0.801944        0.006779         0.653116        0.024185
+      H-LGBM-TAN + ACI (g=0.005)         NaN        NaN          NaN         NaN         NaN        NaN         0.799023        0.002016         0.654143        0.024854
+       H-LGBM-TAN + ACI (g=0.01)         NaN        NaN          NaN         NaN         NaN        NaN         0.799246        0.000998         0.655026        0.024763
+       H-LGBM-TAN + ACI (g=0.02)         NaN        NaN          NaN         NaN         NaN        NaN         0.799692        0.000443         0.656335        0.024727
+       H-LGBM-TAN + ACI (g=0.05)         NaN        NaN          NaN         NaN         NaN        NaN         0.799628        0.000363         0.660088        0.023397
+        H-LGBM-TAN + ACI (g=0.1)         NaN        NaN          NaN         NaN         NaN        NaN         0.797451        0.000846         0.667031        0.023069
+
+--- CQR Calibration Factor (Qn) Diagnostic ---
+  Qn > 0  : intervals widened (under-covered val) â€” CQR active
+  Qn = 0  : floor hit (over-covered val) â€” CQR is a no-op
+  Qn < 0  : intervals narrowed (over-covered val) â€” CQR shrinks
+  Qn across 15 runs: mean=+nan  min=+nan  max=+nan  n_zero=0  n_positive=0  n_negative=0
+
+--- Unconditional vs Occurrence-Conditional Coverage Trade-off ---
+  Hard  Cov(all)=0.5866  Cov(occ)=0.3360
+  Soft  Cov(all)=0.1072  Cov(occ)=0.3479
+
+--- Diebold-Mariano Tests (squared errors) ---
+  Negative DM stat means the first-named model has lower squared errors.
+  Soft   vs Plain                 avg_stat=+2.907  avg_p=0.1277  combined_p=0.0000 ***
+    (negative stat = first model is BETTER; p < 0.05 threshold for significance)
+  Hard   vs Plain                 avg_stat=+8.942  avg_p=0.0000  combined_p=0.0000 ***
+    (negative stat = first model is BETTER; p < 0.05 threshold for significance)
+  Hybrid vs Plain                 avg_stat=+2.907  avg_p=0.1277  combined_p=0.0000 ***
+    (negative stat = first model is BETTER; p < 0.05 threshold for significance)
+  Soft   vs Hybrid  [coupling ablation]  avg_stat=+0.000  avg_p=1.0000  combined_p=1.0000 (ns)
+    (negative stat = first model is BETTER; p < 0.05 threshold for significance)
+  Soft   vs Hard    [coupling ablation]  avg_stat=-8.183  avg_p=0.0000  combined_p=0.0000 ***
+    (negative stat = first model is BETTER; p < 0.05 threshold for significance)
+
+--- Timing (average per run) ---
+  t_stage1_fit          : 3.056 ± 1.250
+  t_stage1_pred         : 0.099 ± 0.041
+  t_lgbmqr_fit          : 1.419 ± 0.625
+  t_lgbmqr_pred         : 0.104 ± 0.036
+  t_tan_fit             : 47.025 ± 10.921
+  t_tan_val_pred        : 9.413 ± 3.374
+  t_tan_pred            : 12.397 ± 5.510
+  t_calib               : 27.600 ± 15.151
+  lat_stage1_ms         : 15.727 ± 6.572
+  lat_tan_ms            : 1975.280 ± 877.891
+  lat_full_ms           : 1991.007 ± 884.271
+  cpu_rss_mb            : 565.297 ± 146.957
+  gpu_vram_mb           : 37.307 ± 0.000
+  t_hurdle_only         : 3.155 ± 1.290
+  t_full_pipeline       : 99.588 ± 33.554
+  ratio_full_vs_hurdle  : 32.274 ± 3.194
+  Total experiment: 1828.0s
+
+================================================================================
+KEY FINDINGS
+================================================================================
+  1. Hybrid coupling MASE: 0.5939 vs Soft: 0.5939 vs Hard: 0.5823
+  2. Occurrence coverage: CQR=0.346, ACI=0.656 (target=0.80)
+     -> ACI improves occurrence coverage by 31.1pp over static CQR
+
+--- B5: Paired Bootstrap CI on MASE ---
+  Hurdle-only vs H-LGBM-TAN (hybrid): Mean Diff = -0.0116, 95% CI = [-0.0229, 0.0003]
+  Hurdle-LGBM-QR vs H-LGBM-TAN (mixture): Mean Diff = 0.0454, 95% CI = [0.0247, 0.0678]
+
+Results saved to C:\Users\asus\.gemini\antigravity\scratch\github_repo\results\rev3\carparts_results.csv

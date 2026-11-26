@@ -28,7 +28,7 @@ from pathlib import Path
 import psutil as _psutil
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-REV2_DIR = REPO_ROOT / "results" / "rev2"
+REV2_DIR = REPO_ROOT / "results" / "rev3"
 
 import numpy as np
 import pandas as pd
@@ -290,18 +290,37 @@ def load_m5_intermittent(m5_dir: str) -> pd.DataFrame:
     print(f"[M5] Loaded {len(df['series_id'].unique())} intermittent items, {len(df)} rows")
     return df
 
-def load_carparts_csv(csv_path: str = "carparts.csv") -> pd.DataFrame:
-    """Loads the carparts dataset and applies standard intermittent filtering."""
-    df = pd.read_csv(csv_path)
+def load_carparts_csv(
+    csv_path: str = "../data/carparts_snyder1046.csv",
+    min_zero_frac=None,
+) -> pd.DataFrame:
+    """Load Car Parts CSV; optionally filter series by zero rate (> min_zero_frac)."""
+    p = Path(csv_path)
+    if not p.exists():
+        alt = REPO_ROOT / "data" / "carparts_snyder1046.csv"
+        if alt.exists():
+            p = alt
+    df = pd.read_csv(p)
     if not {"series_id", "date", "sales"}.issubset(df.columns):
-        raise ValueError("carparts.csv must contain series_id, date, and sales columns.")
-    df['date'] = pd.to_datetime(df['date'])
-    
-    # Filter for >50% zero-rate
-    zero_rates = df.groupby('series_id')['sales'].apply(lambda x: (x == 0).mean())
-    valid_ids = zero_rates[zero_rates > 0.50].index
-    df = df[df['series_id'].isin(valid_ids)].copy()
-    print(f"[load_carparts] Filtered to {len(valid_ids)} series with >50% zero rate.")
+        raise ValueError("Car Parts CSV must contain series_id, date, and sales columns.")
+    df["date"] = pd.to_datetime(df["date"])
+
+    zero_rates = df.groupby("series_id")["sales"].apply(lambda x: (x == 0).mean())
+    n_total = len(zero_rates)
+    n_gt50 = int((zero_rates > 0.50).sum())
+    if min_zero_frac is not None:
+        valid_ids = zero_rates[zero_rates > min_zero_frac].index
+        df = df[df["series_id"].isin(valid_ids)].copy()
+        print(
+            f"[load_carparts] Loaded {n_total} series from {p.name}; "
+            f"filtered to {len(valid_ids)} series with >{min_zero_frac*100:.0f}% zero rate "
+            f"({n_gt50} have >50% zeros)."
+        )
+    else:
+        print(
+            f"[load_carparts] Loaded all {n_total} series from {p.name} "
+            f"(no zero-rate filter; {n_gt50} of {n_total} series have >50% zeros)."
+        )
     return df
 
 def load_generic_csv(csv_path: str) -> pd.DataFrame:
@@ -328,7 +347,11 @@ def load_data(dataset: str = "synthetic", seed: int = 42, **kwargs) -> pd.DataFr
     elif dataset == "m5":
         return load_m5_intermittent(kwargs["m5_dir"])
     elif dataset == "carparts":
-        return load_carparts_csv(kwargs.get("csv_path", "carparts.csv"))
+        default_cp = str(REPO_ROOT / "data" / "carparts_snyder1046.csv")
+        return load_carparts_csv(
+            kwargs.get("csv_path", default_cp),
+            min_zero_frac=kwargs.get("min_zero_frac", None),
+        )
     elif dataset == "csv":
         return load_generic_csv(kwargs["csv_path"])
     else:
@@ -502,6 +525,36 @@ def _sba_walk_forward(series: np.ndarray, alpha: float = 0.1) -> np.ndarray:
     return (1.0 - alpha / 2.0) * _croston_walk_forward(series, alpha)
 
 
+def _tsb_walk_forward_components(series: np.ndarray, alpha: float = 0.1,
+                                 beta: float = 0.1):
+    """Walk-forward TSB (Teunter-Syntetos-Babai, 2011) returning
+    (forecast, p_arr, q_arr) where p_arr[t] and q_arr[t] are pre-update estimates at t."""
+    n = len(series)
+    forecast = np.zeros(n, dtype=float)
+    p_arr = np.zeros(n, dtype=float)
+    q_arr = np.zeros(n, dtype=float)
+    first_nz = next((i for i, v in enumerate(series) if v > 0), None)
+    if first_nz is None:
+        return forecast, p_arr, q_arr
+
+    q_est = series[first_nz]
+    p_est = 1.0 / (first_nz + 1) if first_nz > 0 else 1.0
+
+    for t in range(n):
+        if t < first_nz:
+            forecast[t] = 0.0
+            continue
+        p_arr[t] = p_est
+        q_arr[t] = q_est
+        forecast[t] = p_est * q_est
+        if series[t] > 0:
+            p_est = (1 - beta) * p_est + beta * 1.0
+            q_est = (1 - alpha) * q_est + alpha * series[t]
+        else:
+            p_est = (1 - beta) * p_est
+    return forecast, p_arr, q_arr
+
+
 def _tsb_walk_forward(series: np.ndarray, alpha: float = 0.1,
                       beta: float = 0.1) -> np.ndarray:
     """Walk-forward TSB (Teunter-Syntetos-Babai, 2011).
@@ -515,27 +568,7 @@ def _tsb_walk_forward(series: np.ndarray, alpha: float = 0.1,
         If x_t > 0: p_t = (1-beta)*p_t + beta*1; q_t = (1-alpha)*q_t + alpha*x_t
         If x_t = 0: p_t = (1-beta)*p_t;          q_t unchanged
     """
-    n = len(series)
-    forecast = np.zeros(n)
-    # Initialise at first nonzero observation
-    first_nz = next((i for i, v in enumerate(series) if v > 0), None)
-    if first_nz is None:
-        return forecast  # all zeros â€” return zeros
-
-    q_est = series[first_nz]
-    p_est = 1.0 / (first_nz + 1) if first_nz > 0 else 1.0  # initial demand probability
-
-    for t in range(n):
-        if t < first_nz:
-            forecast[t] = 0.0
-            continue
-        forecast[t] = p_est * q_est
-        if series[t] > 0:
-            p_est = (1 - beta) * p_est + beta * 1.0
-            q_est = (1 - alpha) * q_est + alpha * series[t]
-        else:
-            p_est = (1 - beta) * p_est
-    return forecast
+    return _tsb_walk_forward_components(series, alpha=alpha, beta=beta)[0]
 
 
 def tune_baseline_alpha(full_df, val_df, method="croston",
@@ -1221,6 +1254,17 @@ def tail_metrics(y_true, q10, q90, y_tail: float) -> dict:
 # 11. FULL PIPELINE: run_single_split
 # ============================================================================
 
+def fit_stage1_gate(train_inner, val_df, test_df, feature_cols, seed: int):
+    """Train Stage 1 occurrence classifier and tune Youden threshold on validation."""
+    X_tr_inner = train_inner[feature_cols]
+    y_tr_inner_occ = (train_inner["sales"] > 0).astype(int)
+    occ_model = train_occurrence_classifier(X_tr_inner, y_tr_inner_occ, seed=seed)
+    p_val = predict_occurrence_prob(occ_model, val_df[feature_cols])
+    theta = optimize_threshold((val_df["sales"].values > 0).astype(int), p_val, method="youden")
+    p_test = predict_occurrence_prob(occ_model, test_df[feature_cols])
+    return p_val, p_test, theta
+
+
 def run_single_split(train_inner, val_df, test_df, train_full, processed_df,
                      seed: int = 42,
                      test_horizon_days: int = 90,
@@ -1231,6 +1275,7 @@ def run_single_split(train_inner, val_df, test_df, train_full, processed_df,
     n_origins = int(kwargs.get("n_origins", CONFIG["n_origins"]))
     dataset = str(kwargs.get("dataset", "unknown"))
     origin_date = str(kwargs.get("origin_date", ""))
+    out_dir = Path(kwargs.get("outdir") or REV2_DIR).resolve()
 
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
     print(f"  [Split] Inner train: {len(train_inner)} rows, Val: {len(val_df)}, Test: {len(test_df)}")
@@ -1310,16 +1355,12 @@ def run_single_split(train_inner, val_df, test_df, train_full, processed_df,
     # --- Stage 1: Tree Ensembles ---
     print("Stage 1: Tree Ensembles...")
     _t_s1_fit_start = time.perf_counter()
-    y_tr_inner_occ = (y_tr_inner > 0).astype(int)
-    occ_model = train_occurrence_classifier(X_tr_inner, y_tr_inner_occ, seed=seed)
-    p_val = predict_occurrence_prob(occ_model, X_val)
-    theta = optimize_threshold((y_val.values > 0).astype(int), p_val, method="youden")
+    p_val, p_test, theta = fit_stage1_gate(train_inner, val_df, test_df, feature_cols, seed=seed)
     lgb_m, xgb_m = train_plain_ensemble(X_tr_inner, y_tr_inner, seed=seed)
     w = tune_ensemble_weight(lgb_m, xgb_m, X_val, y_val)
     t_stage1_fit = time.perf_counter() - _t_s1_fit_start
 
     _t_s1_pred_start = time.perf_counter()
-    p_test = predict_occurrence_prob(occ_model, X_test)
     plain_preds = predict_plain_ensemble(lgb_m, xgb_m, X_test, weight_lgb=w)
     gate_test = (p_test >= theta).astype(float)
     hurdle_point = gate_test * plain_preds
@@ -1589,8 +1630,8 @@ def run_single_split(train_inner, val_df, test_df, train_full, processed_df,
     print(f"    CPU RAM (RSS):      {_cpu_rss_mb:.0f} MB | GPU VRAM (peak): {_gpu_vram_mb:.0f} MB")
 
     # --- C6: Save every forecast row and run metadata ---
-    pred_dir = REV2_DIR / "predictions"
-    meta_dir = REV2_DIR / "run_meta"
+    pred_dir = out_dir / "predictions"
+    meta_dir = out_dir / "run_meta"
     pred_dir.mkdir(parents=True, exist_ok=True)
     meta_dir.mkdir(parents=True, exist_ok=True)
 
@@ -1668,7 +1709,7 @@ def run_single_split(train_inner, val_df, test_df, train_full, processed_df,
             "q10_hyb_aci": q10_aci_hyb[idx_mask],
             "q90_hyb_aci": q90_aci_hyb[idx_mask],
         })
-        sf_path = REV2_DIR / "sample_forecast_16014.csv"
+        sf_path = out_dir / "sample_forecast_16014.csv"
         sample_df.to_csv(sf_path, index=False)
         print(f"Saved {sf_path} for item 16014 (origin={origin_idx}, seed={seed})!")
 
@@ -1756,6 +1797,7 @@ def run_full_experiment(dataset: str = "synthetic", **kwargs):
                     n_origins=len(splits),
                     origin_date=split["origin_date"],
                     dataset=dataset,
+                    outdir=kwargs.get("outdir"),
                     verbose=False,
                 )
                 res["_origin"] = origin_idx
@@ -1941,14 +1983,15 @@ def run_full_experiment(dataset: str = "synthetic", **kwargs):
             pp = (aci_cov[0] - cqr_cov[0]) * 100
             print(f"     -> ACI improves occurrence coverage by {pp:.1f}pp over static CQR")
 
-    # Save rev2 results cleanly for all datasets (C5, C8)
-    REV2_DIR.mkdir(parents=True, exist_ok=True)
-    results_out = REV2_DIR / f"{dataset}_results.csv"
+    # Save outputs to out_dir (default results/rev3)
+    out_dir = Path(kwargs.get("outdir") or REV2_DIR).resolve()
+    out_dir.mkdir(parents=True, exist_ok=True)
+    results_out = out_dir / f"{dataset}_results.csv"
     summary_df.to_csv(results_out, index=False)
-    dm_out = REV2_DIR / f"{dataset}_dm_tests.csv"
+    dm_out = out_dir / f"{dataset}_dm_tests.csv"
     pd.DataFrame(dm_rows).to_csv(dm_out, index=False)
     if timing_rows:
-        timing_out = REV2_DIR / f"{dataset}_timing_runs.csv"
+        timing_out = out_dir / f"{dataset}_timing_runs.csv"
         pd.DataFrame(timing_rows).to_csv(timing_out, index=False)
 
     # --- B5: Paired Bootstrap CI ---
@@ -2031,6 +2074,8 @@ elif __name__ == "__main__":
                         help="Override number of rolling-origin folds")
     parser.add_argument("--n-series", type=int, default=None,
                         help="Override number of series (e.g., for UCI)")
+    parser.add_argument("--outdir", type=str, default=str(REPO_ROOT / "results" / "rev3"),
+                        help="Output directory for results/predictions/run_meta (default: results/rev3)")
 
     args = parser.parse_args()
 
@@ -2041,13 +2086,14 @@ elif __name__ == "__main__":
     if args.n_series:
         CONFIG["uci_n_series"] = args.n_series
 
-    kwargs = {}
+    kwargs = {"outdir": args.outdir}
     if args.dataset in ("csv", "carparts"):
         if args.csv_path:
             kwargs["csv_path"] = args.csv_path
         elif args.dataset == "carparts":
-            default_path = "../data/carparts.csv" if Path("../data/carparts.csv").exists() else "carparts.csv"
+            default_path = "../data/carparts_snyder1046.csv" if Path("../data/carparts_snyder1046.csv").exists() else str(REPO_ROOT / "data" / "carparts_snyder1046.csv")
             kwargs["csv_path"] = default_path
+            kwargs["min_zero_frac"] = None
         else:
             parser.error("--csv-path required when --dataset csv")
     elif args.dataset == "m5":

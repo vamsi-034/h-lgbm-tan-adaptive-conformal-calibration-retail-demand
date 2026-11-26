@@ -8,11 +8,16 @@ from H_LGBM_TAN_v4 import (
     scaled_pinball_loss, CONFIG
 )
 
-def run_ablation(dataset="uci", seeds=(42, 43, 44, 45, 46), n_origins=3, csv_path=None):
+REPO_ROOT = Path(__file__).resolve().parent.parent
+
+
+def run_ablation(dataset="uci", seeds=(42, 43, 44, 45, 46), n_origins=3, csv_path=None, outdir=None):
     print(f"Running Lambda Ablation on {dataset} data (seeds {seeds}, {n_origins} origins)...")
     kw = {}
     if dataset == "carparts":
-        kw["csv_path"] = csv_path or ("../data/carparts.csv" if Path("../data/carparts.csv").exists() else "carparts.csv")
+        default_cp = "../data/carparts_snyder1046.csv" if Path("../data/carparts_snyder1046.csv").exists() else str(REPO_ROOT / "data" / "carparts_snyder1046.csv")
+        kw["csv_path"] = csv_path or default_cp
+        kw["min_zero_frac"] = None
     elif dataset == "uci":
         if Path("../data/uci_online_retail_processed.csv").exists():
             kw["cache_dir"] = "../data"
@@ -85,7 +90,9 @@ def run_ablation(dataset="uci", seeds=(42, 43, 44, 45, 46), n_origins=3, csv_pat
     summary = res_df.groupby("lambda")[["SPL", "MSE"]].agg(["mean", "std"])
     print(summary)
     
-    out_csv = f"lambda_ablation_{dataset}_results.csv"
+    out_dir = Path(outdir) if outdir else (REPO_ROOT / "results" / "rev3")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    out_csv = out_dir / f"lambda_ablation_{dataset}_results.csv"
     res_df.to_csv(out_csv, index=False)
     print(f"Saved {out_csv}")
     return res_df
@@ -96,5 +103,6 @@ if __name__ == "__main__":
     parser.add_argument("--seeds", type=int, nargs="+", default=[42, 43, 44, 45, 46])
     parser.add_argument("--n-origins", type=int, default=3)
     parser.add_argument("--csv-path", default=None)
+    parser.add_argument("--outdir", default=None)
     args = parser.parse_args()
-    run_ablation(dataset=args.dataset, seeds=args.seeds, n_origins=args.n_origins, csv_path=args.csv_path)
+    run_ablation(dataset=args.dataset, seeds=args.seeds, n_origins=args.n_origins, csv_path=args.csv_path, outdir=args.outdir)
