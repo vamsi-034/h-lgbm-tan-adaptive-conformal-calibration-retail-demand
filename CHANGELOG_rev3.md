@@ -75,3 +75,15 @@
 - Generated `results/rev3/TABLES_FOR_MANUSCRIPT.md` with ready-to-copy `rev3` tables (`ddof = 0`): Tables 6, 7, 8, 5, 10, 11 (filling M5 F2 gate miss rates `0.222 ± 0.045` / `0.215 ± 0.026`), Table 5b timing/memory (`UCI rev2` & `Car Parts rev3`), Upper-Tail Coverage & Shortfall, TSB-Empirical Mixture across all 3 benchmarks, and all 24 rows of Two-Way + One-Way Bootstrap 95% CIs.
 - Generated concise `results/rev3/FINDINGS_rev3.md` summarizing Snyder 1,046 findings (confirming `Hybrid + CQR` explosion, `H-LGBM-TAN (mixture)` lowest SPL, Mondrian CQR stability, and noting `Hard` / `Hurdle-only` slightly lower mean MASE with crossed-zero two-way CI vs. lower RMSSE and lower variance for `Soft`/`Hybrid`), F2 M5 Stage-1 miss rates, F5 TSB-empirical mixture comparisons, and F3 bootstrap conclusions.
 - Updated `README.md` to document the Zenodo `4656022` / Snyder 1,046 Car Parts dataset build, `data/legacy/`, `results/rev2/` + `results/rev3/`, `figures/fig6_timeseries_forecast_rev3.{png,pdf}`, and `code/rev3/` scripts. Do not edit any `.docx` manuscript or response files.
+
+## Fig. 5 regenerated (`code/fig5_coverage.py` → `figures/fig5_coverage_calibration.{png,pdf}`)
+
+- Backed up the prior figure to `figures/legacy/fig5_coverage_calibration_v1.png`.
+- Updated `code/fig5_coverage.py` to read `results/rev2/uci_results.csv` (with optional CLI path argument and `REPO_ROOT/figures/` output), preserve existing colors/order/style with population `(std)` error bars, add `Soft + Mondrian CQR` and `Hybrid + Mondrian CQR` immediately after `Hybrid + CQR`, print all plotted `Cov(all)` and `Cov(occ)` means ± `ddof=0` SDs, and export both 300 dpi `.png` and vector `.pdf` to `figures/fig5_coverage_calibration.{png,pdf}`:
+  - `Hard`: `Cov(all) = 0.633 ± 0.019`, `Cov(occ) = 0.398 ± 0.076`
+  - `Mixture`: `Cov(all) = 0.774 ± 0.052`, `Cov(occ) = 0.452 ± 0.092`
+  - `Hybrid + CQR`: `Cov(all) = 0.712 ± 0.083`, `Cov(occ) = 0.445 ± 0.092`
+  - `Soft + Mondrian CQR`: `Cov(all) = 0.695 ± 0.037`, `Cov(occ) = 0.453 ± 0.081`
+  - `Hybrid + Mondrian CQR`: `Cov(all) = 0.731 ± 0.043`, `Cov(occ) = 0.443 ± 0.085`
+  - `Soft + ACI (γ = 0.02)`: `Cov(all) = 0.801 ± 0.000`, `Cov(occ) = 0.627 ± 0.019`
+  - `Soft + AgACI`: `Cov(all) = 0.853 ± 0.004`, `Cov(occ) = 0.671 ± 0.019`.
