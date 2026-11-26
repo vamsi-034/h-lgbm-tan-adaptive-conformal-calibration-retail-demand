@@ -5,11 +5,12 @@ Memory-optimized: filter series BEFORE melting to avoid memory explosion.
 import time
 import sys
 import os
+from pathlib import Path
 import numpy as np
 import pandas as pd
 
 sys.stdout.reconfigure(encoding='utf-8')
-os.chdir(r'C:\Users\asus\.gemini\antigravity-ide\scratch\h_lgbm_tan_v4')
+os.chdir(Path(__file__).resolve().parent)
 
 N_SERIES = 500
 RANDOM_SEED = 42

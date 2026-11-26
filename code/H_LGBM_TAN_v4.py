@@ -21,10 +21,14 @@ Convert to notebook:  jupytext --to notebook H_LGBM_TAN_v4.py
 """
 
 import argparse
+import json
 import time
 import warnings
 from pathlib import Path
 import psutil as _psutil
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+REV2_DIR = REPO_ROOT / "results" / "rev2"
 
 import numpy as np
 import pandas as pd
@@ -798,10 +802,17 @@ def train_stage2(train_df, val_df=None, seed: int = 42, max_epochs: int = 60,
     return model
 
 
-def predict_stage2(model, device, df, window: int = WINDOW):
-    """Predict quantiles AND mean for every row in df."""
+def predict_stage2(model, device, df, window: int = WINDOW, target_mask=None):
+    """Predict quantiles AND mean for rows in df (all rows if target_mask is None)."""
     model.eval()
+    if target_mask is not None:
+        df = df.copy()
+        df["_target_mask"] = np.asarray(target_mask, dtype=bool)
     df = df.sort_values(["series_id", "date"]).reset_index(drop=True)
+    if target_mask is not None:
+        target_mask = df["_target_mask"].values
+        df = df.drop(columns=["_target_mask"])
+
     q_out = np.zeros((len(df), len(QUANTILES)), dtype=np.float32)
     m_out = np.zeros(len(df), dtype=np.float32)
     seq_features = get_seq_features(df)
@@ -814,6 +825,8 @@ def predict_stage2(model, device, df, window: int = WINDOW):
             vals = g[seq_features].values.astype(np.float32)
             n = len(g)
             for local_t in range(n):
+                if target_mask is not None and not target_mask[idx[local_t]]:
+                    continue
                 start = local_t - window
                 if start < 0:
                     seq = np.zeros((window, n_feats), dtype=np.float32)
@@ -925,6 +938,26 @@ def apply_conformal_scale(q10, q90, gate, Qn: float, min_width: float = 1e-3):
     q10_adj = np.where(gate > 0, np.maximum(0, q10 - Qn * width), q10)
     q90_adj = np.where(gate > 0, q90 + Qn * width, q90)
     return q10_adj, q90_adj
+
+
+def mondrian_cqr(cal_q10, cal_q90, cal_y, cal_group, alpha=0.20):
+    """Gate-stratified split-conformal CQR with the absolute (unnormalised) score
+    of Romano et al. (2019). Returns {group: Qn_g}. Calibration uses ALL validation
+    rows of each group, including zero-demand rows."""
+    out = {}
+    for g in np.unique(cal_group):
+        m = cal_group == g
+        s = np.maximum(cal_q10[m] - cal_y[m], cal_y[m] - cal_q90[m])
+        n = m.sum()
+        level = min(1.0, np.ceil((n + 1) * (1 - alpha)) / n)
+        out[g] = float(np.quantile(s, level))
+    return out
+
+
+def apply_mondrian(q10, q90, group, Qn_by_group):
+    """Apply gate-stratified additive conformal shifts to lower and upper quantiles."""
+    shift = np.array([Qn_by_group.get(g, 0.0) for g in group])
+    return np.maximum(0.0, q10 - shift), q90 + shift
 
 
 # --- Adaptive Conformal Inference ---
@@ -1166,11 +1199,22 @@ def compute_spec(y_true, y_pred, holding_cost: float = 1.0,
     return float(np.mean(under + over))
 
 
-def compute_mis(y_true, q10, q90, alpha: float = 0.10) -> float:
+def compute_mis(y_true, q10, q90, alpha: float = 0.20) -> float:
     width      = q90 - q10
     below_pen  = (2.0 / alpha) * np.maximum(0.0, q10 - y_true)
     above_pen  = (2.0 / alpha) * np.maximum(0.0, y_true - q90)
     return float(np.mean(width + below_pen + above_pen))
+
+
+def tail_metrics(y_true, q10, q90, y_tail: float) -> dict:
+    """Upper-tail coverage and upper-bound shortfall on test rows with y_true > y_tail."""
+    mask = y_true > y_tail
+    n_t = int(mask.sum())
+    if n_t == 0:
+        return {"Cov(tail)": float("nan"), "Shortfall(tail)": float("nan"), "n_tail": 0}
+    cov_t = float(np.mean((y_true[mask] >= q10[mask]) & (y_true[mask] <= q90[mask])))
+    shortfall_t = float(np.mean(np.maximum(0.0, y_true[mask] - q90[mask])))
+    return {"Cov(tail)": cov_t, "Shortfall(tail)": shortfall_t, "n_tail": n_t}
 
 
 # ============================================================================
@@ -1183,6 +1227,11 @@ def run_single_split(train_inner, val_df, test_df, train_full, processed_df,
                      seq_len: int = 28,
                      **kwargs):
     
+    origin_idx = int(kwargs.get("origin_idx", 0))
+    n_origins = int(kwargs.get("n_origins", CONFIG["n_origins"]))
+    dataset = str(kwargs.get("dataset", "unknown"))
+    origin_date = str(kwargs.get("origin_date", ""))
+
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
     print(f"  [Split] Inner train: {len(train_inner)} rows, Val: {len(val_df)}, Test: {len(test_df)}")
 
@@ -1197,12 +1246,35 @@ def run_single_split(train_inner, val_df, test_df, train_full, processed_df,
     y_true = y_test.values
     y_train_full = train_full["sales"].values
 
+    y_pos_train = y_train_full[y_train_full > 0]
+    y_tail = float(np.quantile(y_pos_train, 0.90)) if len(y_pos_train) > 0 else 0.0
+
+    def _prob_entry(point_pred, q10, q50, q90, gate_for_decomp=None, extra=None):
+        cov = stratified_coverage(y_true, q10, q90)
+        entry = {
+            "MASE":  compute_mase(y_true, point_pred, y_train_full),
+            "RMSSE": compute_rmsse(y_true, point_pred, y_train_full),
+            "SPL":   scaled_pinball_loss(y_true, q10, q50, q90, y_train_full),
+            "CRPS":  compute_crps(y_true, q10, q50, q90),
+            "MIS":   compute_mis(y_true, q10, q90),
+            "MIS_a010": compute_mis(y_true, q10, q90, alpha=0.10),
+            "SPEC":  compute_spec(y_true, point_pred),
+            "Cov(all)": cov["overall"],
+            "Cov(occ)": cov["occurrence"],
+            **tail_metrics(y_true, q10, q90, y_tail),
+        }
+        if gate_for_decomp is not None:
+            decomp = decomposed_occurrence_coverage(y_true, q10, q90, gate_for_decomp)
+            entry["recall_on_occ"] = decomp["classifier_recall_on_occ_days"]
+            entry["cov_occ_given_gate"] = decomp["cov_occ_given_gate_fired"]
+        if extra:
+            entry.update(extra)
+        return entry
+
     results = {}
 
     # --- Baselines ---
     print("Running baselines...")
-    import time
-    t0 = time.perf_counter()
     full_hist = processed_df[processed_df["date"] <= test_df["date"].max()]
     
     croston_alpha = tune_baseline_alpha(train_full, val_df, method="croston")["alpha"]
@@ -1213,7 +1285,6 @@ def run_single_split(train_inner, val_df, test_df, train_full, processed_df,
     croston_preds, _, _ = compute_baseline_predictions(full_hist, test_df, alpha=croston_alpha)
     _, sba_preds, _ = compute_baseline_predictions(full_hist, test_df, alpha=sba_alpha)
     _, _, tsb_preds = compute_baseline_predictions(full_hist, test_df, alpha=tsb_params["alpha"], beta=tsb_params["beta"])
-    
     
     results["Croston"] = {
         "MASE":  compute_mase(y_true, croston_preds, y_train_full),
@@ -1234,34 +1305,27 @@ def run_single_split(train_inner, val_df, test_df, train_full, processed_df,
     # --- Naive probabilistic ---
     print("Running naive probabilistic...")
     naive_q10, naive_q50, naive_q90 = naive_probabilistic_baseline(full_hist, val_df, test_df)
-    naive_cov = stratified_coverage(y_true, naive_q10, naive_q90)
-    results["Naive Prob."] = {
-        "MASE":  compute_mase(y_true, naive_q50, y_train_full),
-        "RMSSE": compute_rmsse(y_true, naive_q50, y_train_full),
-        "SPL":   scaled_pinball_loss(y_true, naive_q10, naive_q50, naive_q90, y_train_full),
-        "CRPS":  compute_crps(y_true, naive_q10, naive_q50, naive_q90),
-        "MIS":   compute_mis(y_true, naive_q10, naive_q90),
-        "SPEC":  compute_spec(y_true, naive_q50),
-        "Cov(all)": naive_cov["overall"],
-        "Cov(occ)": naive_cov["occurrence"],
-    }
+    results["Naive Prob."] = _prob_entry(naive_q50, naive_q10, naive_q50, naive_q90)
 
     # --- Stage 1: Tree Ensembles ---
     print("Stage 1: Tree Ensembles...")
-    _t_stage1_start = time.perf_counter()
+    _t_s1_fit_start = time.perf_counter()
     y_tr_inner_occ = (y_tr_inner > 0).astype(int)
     occ_model = train_occurrence_classifier(X_tr_inner, y_tr_inner_occ, seed=seed)
     p_val = predict_occurrence_prob(occ_model, X_val)
     theta = optimize_threshold((y_val.values > 0).astype(int), p_val, method="youden")
-    p_test = predict_occurrence_prob(occ_model, X_test)
     lgb_m, xgb_m = train_plain_ensemble(X_tr_inner, y_tr_inner, seed=seed)
     w = tune_ensemble_weight(lgb_m, xgb_m, X_val, y_val)
-    plain_preds = predict_plain_ensemble(lgb_m, xgb_m, X_test, weight_lgb=w)
-    _t_stage1 = time.perf_counter() - _t_stage1_start
+    t_stage1_fit = time.perf_counter() - _t_s1_fit_start
 
-    # --- Hurdle-only ablation ---
+    _t_s1_pred_start = time.perf_counter()
+    p_test = predict_occurrence_prob(occ_model, X_test)
+    plain_preds = predict_plain_ensemble(lgb_m, xgb_m, X_test, weight_lgb=w)
     gate_test = (p_test >= theta).astype(float)
     hurdle_point = gate_test * plain_preds
+    t_stage1_pred = time.perf_counter() - _t_s1_pred_start
+
+    # --- Hurdle-only ablation ---
     results["Hurdle-only"] = {
         "MASE":  compute_mase(y_true, hurdle_point, y_train_full),
         "RMSSE": compute_rmsse(y_true, hurdle_point, y_train_full),
@@ -1275,36 +1339,25 @@ def run_single_split(train_inner, val_df, test_df, train_full, processed_df,
 
     # --- Hurdle-LGBM-QR baseline ---
     print("Training Hurdle-LGBM Quantile Regressor Baseline...")
-    _t_lgbmqr_start = time.perf_counter()
+    _t_qr_fit_start = time.perf_counter()
     lgbm_qr_models = train_lgbm_qr(X_tr_inner[y_tr_inner.values > 0], y_tr_inner[y_tr_inner.values > 0], seed=seed)
+    t_lgbmqr_fit = time.perf_counter() - _t_qr_fit_start
+
+    _t_qr_pred_start = time.perf_counter()
     q_preds_lgbm = predict_lgbm_qr(lgbm_qr_models, X_test)
-    _t_lgbmqr = time.perf_counter() - _t_lgbmqr_start
+    t_lgbmqr_pred = time.perf_counter() - _t_qr_pred_start
     
     # Apply hard gate (hurdle) to LGBM QR
     q10_lgbm = gate_test * q_preds_lgbm[:, 0]
     q50_lgbm = gate_test * q_preds_lgbm[:, 1]
     q90_lgbm = gate_test * q_preds_lgbm[:, 2]
-    
-    cov_lgbm_qr = stratified_coverage(y_true, q10_lgbm, q90_lgbm)
-    decomp_lgbm_qr = decomposed_occurrence_coverage(y_true, q10_lgbm, q90_lgbm, gate_test)
-    results["Hurdle-LGBM-QR"] = {
-        "MASE":  compute_mase(y_true, q50_lgbm, y_train_full),
-        "RMSSE": compute_rmsse(y_true, q50_lgbm, y_train_full),
-        "SPL":   scaled_pinball_loss(y_true, q10_lgbm, q50_lgbm, q90_lgbm, y_train_full),
-        "CRPS":  compute_crps(y_true, q10_lgbm, q50_lgbm, q90_lgbm),
-        "MIS":   compute_mis(y_true, q10_lgbm, q90_lgbm),
-        "SPEC":  compute_spec(y_true, q50_lgbm),
-        "Cov(all)": cov_lgbm_qr["overall"],
-        "Cov(occ)": cov_lgbm_qr["occurrence"],
-        "recall_on_occ": decomp_lgbm_qr["classifier_recall_on_occ_days"],
-        "cov_occ_given_gate": decomp_lgbm_qr["cov_occ_given_gate_fired"],
-    }
+    results["Hurdle-LGBM-QR"] = _prob_entry(q50_lgbm, q10_lgbm, q50_lgbm, q90_lgbm, gate_test)
 
     # --- Stage 2: Deep Learning (TAN) ---
     print(f"  [Split] Training Stage 2 TAN (Hybrid)... SeqLen: {seq_len}")
     if torch.cuda.is_available():
         torch.cuda.reset_peak_memory_stats()
-    _t_tan_start = time.perf_counter()
+    _t_tan_fit_start = time.perf_counter()
     stage2_model = train_stage2(
         train_df=train_inner,
         val_df=val_df,
@@ -1313,110 +1366,74 @@ def run_single_split(train_inner, val_df, test_df, train_full, processed_df,
         patience=CONFIG["stage2_patience"],
         window=seq_len
     )
+    t_tan_fit = time.perf_counter() - _t_tan_fit_start
     
     combo_df = pd.concat([train_full, test_df]).sort_values(by=['series_id', 'date']).reset_index(drop=True)
-    q_preds, m_preds = predict_stage2(stage2_model, device, combo_df, window=seq_len)
-    _t_tan = time.perf_counter() - _t_tan_start
-    _gpu_vram_mb = torch.cuda.max_memory_allocated() / 1024**2 if torch.cuda.is_available() else 0.0
-    
-    # Extract test rows (using vectorized exact key match, avoiding pandas index bugs)
     combo_df['_row_key'] = list(zip(combo_df['series_id'], combo_df['date']))
     test_key = set(zip(test_df['series_id'], test_df['date']))
     val_key  = set(zip(val_df['series_id'], val_df['date']))
-    
     test_mask = combo_df['_row_key'].isin(test_key).values
     val_mask  = combo_df['_row_key'].isin(val_key).values
     combo_df = combo_df.drop(columns=['_row_key'])
 
-    q_preds_test = q_preds[test_mask]
-    m_preds_test = m_preds[test_mask]
-    q_preds_val = q_preds[val_mask]
+    _t_tan_val_start = time.perf_counter()
+    q_preds_val_all, _ = predict_stage2(stage2_model, device, combo_df, window=seq_len, target_mask=val_mask)
+    if torch.cuda.is_available():
+        torch.cuda.synchronize()
+    t_tan_val_pred = time.perf_counter() - _t_tan_val_start
+
+    _t_tan_pred_start = time.perf_counter()
+    q_preds_test_all, m_preds_test_all = predict_stage2(stage2_model, device, combo_df, window=seq_len, target_mask=test_mask)
+    if torch.cuda.is_available():
+        torch.cuda.synchronize()
+    t_tan_pred = time.perf_counter() - _t_tan_pred_start
+    _gpu_vram_mb = torch.cuda.max_memory_allocated() / 1024**2 if torch.cuda.is_available() else 0.0
+
+    q_preds_test = q_preds_test_all[test_mask]
+    m_preds_test = m_preds_test_all[test_mask]
+    q_preds_val = q_preds_val_all[val_mask]
     
-    # Enforce strict identical order for y_true based on combo_df
+    # Enforce strict identical order for y_true and y_val based on combo_df
     y_true_rederived = combo_df.loc[test_mask, 'sales'].values
     assert np.allclose(y_true, y_true_rederived), "Test sorting mismatch!"
+    y_val_rederived = combo_df.loc[val_mask, 'sales'].values
+    assert np.allclose(val_df['sales'].values, y_val_rederived), "Val sorting mismatch!"
 
     # --- Stage 3: Hard coupling ---
-    point_hard, q10_h, q50_h, q90_h, gate = coupled_output_hard(
+    point_hard, q10_h, q50_h, q90_h, gate_theta = coupled_output_hard(
         p_test, q_preds_test, plain_preds, theta
     )
-    cov_hard = stratified_coverage(y_true, q10_h, q90_h)
-    decomp_hard = decomposed_occurrence_coverage(y_true, q10_h, q90_h, gate)
-    results["H-LGBM-TAN (hard)"] = {
-        "MASE":  compute_mase(y_true, point_hard, y_train_full),
-        "RMSSE": compute_rmsse(y_true, point_hard, y_train_full),
-        "SPL":   scaled_pinball_loss(y_true, q10_h, q50_h, q90_h, y_train_full),
-        "CRPS":  compute_crps(y_true, q10_h, q50_h, q90_h),
-        "MIS":   compute_mis(y_true, q10_h, q90_h),
-        "SPEC":  compute_spec(y_true, point_hard),
-        "Cov(all)": cov_hard["overall"],
-        "Cov(occ)": cov_hard["occurrence"],
-        "recall_on_occ": decomp_hard["classifier_recall_on_occ_days"],
-        "cov_occ_given_gate": decomp_hard["cov_occ_given_gate_fired"],
-    }
+    assert np.array_equal(gate_theta, gate_test), "Gate mismatch after hard coupling!"
+    results["H-LGBM-TAN (hard)"] = _prob_entry(point_hard, q10_h, q50_h, q90_h, gate_theta)
 
     # --- Stage 3: Soft coupling ---
-    point_soft, q10_s, q50_s, q90_s, gate = coupled_output_soft(
+    point_soft, q10_s, q50_s, q90_s, _ = coupled_output_soft(
         p_test, q_preds_test, plain_preds, theta
     )
-    cov_soft = stratified_coverage(y_true, q10_s, q90_s)
-    decomp_soft = decomposed_occurrence_coverage(y_true, q10_s, q90_s, gate)
-    results["H-LGBM-TAN (soft)"] = {
-        "MASE":  compute_mase(y_true, point_soft, y_train_full),
-        "RMSSE": compute_rmsse(y_true, point_soft, y_train_full),
-        "SPL":   scaled_pinball_loss(y_true, q10_s, q50_s, q90_s, y_train_full),
-        "CRPS":  compute_crps(y_true, q10_s, q50_s, q90_s),
-        "MIS":   compute_mis(y_true, q10_s, q90_s),
-        "SPEC":  compute_spec(y_true, point_soft),
-        "Cov(all)": cov_soft["overall"],
-        "Cov(occ)": cov_soft["occurrence"],
-        "recall_on_occ": decomp_soft["classifier_recall_on_occ_days"],
-        "cov_occ_given_gate": decomp_soft["cov_occ_given_gate_fired"],
-    }
+    results["H-LGBM-TAN (soft)"] = _prob_entry(point_soft, q10_s, q50_s, q90_s, gate_theta)
 
     # --- Stage 3: Hybrid coupling ---
-    point_hybrid, q10_hyb, q50_hyb, q90_hyb, gate = coupled_output_hybrid(
+    point_hybrid, q10_hyb, q50_hyb, q90_hyb, _ = coupled_output_hybrid(
         p_test, q_preds_test, plain_preds, theta
     )
-    cov_hyb = stratified_coverage(y_true, q10_hyb, q90_hyb)
-    decomp_hyb = decomposed_occurrence_coverage(y_true, q10_hyb, q90_hyb, gate)
-    results["H-LGBM-TAN (hybrid)"] = {
-        "MASE":  compute_mase(y_true, point_hybrid, y_train_full),
-        "RMSSE": compute_rmsse(y_true, point_hybrid, y_train_full),
-        "SPL":   scaled_pinball_loss(y_true, q10_hyb, q50_hyb, q90_hyb, y_train_full),
-        "CRPS":  compute_crps(y_true, q10_hyb, q50_hyb, q90_hyb),
-        "MIS":   compute_mis(y_true, q10_hyb, q90_hyb),
-        "SPEC":  compute_spec(y_true, point_hybrid),
-        "Cov(all)": cov_hyb["overall"],
-        "Cov(occ)": cov_hyb["occurrence"],
-        "recall_on_occ": decomp_hyb["classifier_recall_on_occ_days"],
-        "cov_occ_given_gate": decomp_hyb["cov_occ_given_gate_fired"],
-    }
-
+    results["H-LGBM-TAN (hybrid)"] = _prob_entry(point_hybrid, q10_hyb, q50_hyb, q90_hyb, gate_theta)
 
     # --- Stage 3: Mixture coupling ---
-    point_mixture, q10_mix, q50_mix, q90_mix, gate = coupled_output_mixture(
+    point_mixture, q10_mix, q50_mix, q90_mix, gate_mix = coupled_output_mixture(
         p_test, q_preds_test, plain_preds, tau=(0.10, 0.50, 0.90)
     )
-    cov_mix = stratified_coverage(y_true, q10_mix, q90_mix)
-    decomp_mix = decomposed_occurrence_coverage(y_true, q10_mix, q90_mix, gate)
-    results["H-LGBM-TAN (mixture)"] = {
-        "MASE":  compute_mase(y_true, point_mixture, y_train_full),
-        "RMSSE": compute_rmsse(y_true, point_mixture, y_train_full),
-        "SPL":   scaled_pinball_loss(y_true, q10_mix, q50_mix, q90_mix, y_train_full),
-        "CRPS":  compute_crps(y_true, q10_mix, q50_mix, q90_mix),
-        "MIS":   compute_mis(y_true, q10_mix, q90_mix),
-        "SPEC":  compute_spec(y_true, point_mixture),
-        "Cov(all)": cov_mix["overall"],
-        "Cov(occ)": cov_mix["occurrence"],
-        "recall_on_occ": decomp_mix["classifier_recall_on_occ_days"],
-        "cov_occ_given_gate": decomp_mix["cov_occ_given_gate_fired"],
-    }
+    results["H-LGBM-TAN (mixture)"] = _prob_entry(point_mixture, q10_mix, q50_mix, q90_mix, gate_theta)
+
+    # --- C3: test missed-gate fraction ---
+    test_occ_mask = y_true > 0
+    test_miss_frac = float(((gate_theta == 0) & test_occ_mask).sum() / max(int(test_occ_mask.sum()), 1))
 
     # --- Static CQR calibration ---
     _t_cqr_start = time.perf_counter()
     assert set(val_df['date']).isdisjoint(set(test_df['date'])), \
         "Calibration split overlaps test split - CQR would be invalid."
+    assert (p_test > 0).all(), "Expected p_test > 0 for all test rows before CQR/ACI block."
+    all_rows = np.ones_like(y_true, dtype=float)
 
     cal_occ_mask = (val_df["sales"].values > 0)
     gate_val = (p_val >= theta).astype(float)
@@ -1437,80 +1454,42 @@ def run_single_split(train_inner, val_df, test_df, train_full, processed_df,
 
     print(f"  [CQR] seed={seed}  Qn={Qn:+.6f}  cal_n={cal_occ_mask.sum()}  target={CONFIG['target_coverage']:.2f}")
 
-    q10_cqr, q90_cqr = apply_conformal_scale(q10_s, q90_s, gate, Qn)
-    cov_cqr = stratified_coverage(y_true, q10_cqr, q90_cqr)
-    decomp_cqr = decomposed_occurrence_coverage(y_true, q10_cqr, q90_cqr, gate)
-    results["H-LGBM-TAN + CQR"] = {
-        "MASE":  compute_mase(y_true, point_soft, y_train_full),
-        "RMSSE": compute_rmsse(y_true, point_soft, y_train_full),
-        "SPL":   scaled_pinball_loss(y_true, q10_cqr, q50_s, q90_cqr, y_train_full),
-        "CRPS":  compute_crps(y_true, q10_cqr, q50_s, q90_cqr),
-        "MIS":   compute_mis(y_true, q10_cqr, q90_cqr),
-        "SPEC":  compute_spec(y_true, point_soft),
-        "Cov(all)": cov_cqr["overall"],
-        "Cov(occ)": cov_cqr["occurrence"],
-        "recall_on_occ": decomp_cqr["classifier_recall_on_occ_days"],
-        "cov_occ_given_gate": decomp_cqr["cov_occ_given_gate_fired"],
-    }
+    q10_cqr, q90_cqr = apply_conformal_scale(q10_s, q90_s, all_rows, Qn)
+    results["H-LGBM-TAN + CQR"] = _prob_entry(point_soft, q10_cqr, q50_s, q90_cqr, gate_theta)
 
     # --- Adaptive Conformal Inference ---
+    alpha_target = 1.0 - CONFIG["target_coverage"]
     q10_aci, q90_aci = adaptive_conformal_inference(
-        q10_cqr, q90_cqr, y_true, gate,
-        alpha=1.0 - CONFIG["target_coverage"],
+        q10_cqr, q90_cqr, y_true, all_rows,
+        alpha=alpha_target,
         gamma=CONFIG["aci_gamma"],
     )
-    cov_aci = stratified_coverage(y_true, q10_aci, q90_aci)
-    decomp_aci = decomposed_occurrence_coverage(y_true, q10_aci, q90_aci, gate)
-    results["H-LGBM-TAN + ACI"] = {
-        "MASE":  compute_mase(y_true, point_soft, y_train_full),
-        "RMSSE": compute_rmsse(y_true, point_soft, y_train_full),
-        "SPL":   scaled_pinball_loss(y_true, q10_aci, q50_s, q90_aci, y_train_full),
-        "CRPS":  compute_crps(y_true, q10_aci, q50_s, q90_aci),
-        "MIS":   compute_mis(y_true, q10_aci, q90_aci),
-        "SPEC":  compute_spec(y_true, point_soft),
-        "Cov(all)": cov_aci["overall"],
-        "Cov(occ)": cov_aci["occurrence"],
-        "recall_on_occ": decomp_aci["classifier_recall_on_occ_days"],
-        "cov_occ_given_gate": decomp_aci["cov_occ_given_gate_fired"],
-    }
+    results["H-LGBM-TAN + ACI"] = _prob_entry(point_soft, q10_aci, q50_s, q90_aci, gate_theta)
     
     for g in [0.001, 0.005, 0.01, 0.02, 0.05, 0.10]:
         q10_g, q90_g = adaptive_conformal_inference(
-            q10_cqr, q90_cqr, y_true, gate,
-            alpha=1.0 - CONFIG["target_coverage"],
+            q10_cqr, q90_cqr, y_true, all_rows,
+            alpha=alpha_target,
             gamma=g,
         )
         cov_g = stratified_coverage(y_true, q10_g, q90_g)
-        decomp_g = decomposed_occurrence_coverage(y_true, q10_g, q90_g, gate)
+        decomp_g = decomposed_occurrence_coverage(y_true, q10_g, q90_g, gate_theta)
         results[f"H-LGBM-TAN + ACI (g={g})"] = {
             "Cov(occ)": cov_g["occurrence"],
             "recall_on_occ": decomp_g["classifier_recall_on_occ_days"],
             "cov_occ_given_gate": decomp_g["cov_occ_given_gate_fired"],
             "Cov(all)": cov_g["overall"],
+            **tail_metrics(y_true, q10_g, q90_g, y_tail),
         }
 
     # --- AgACI calibration ---
     q10_agaci, q90_agaci = aggregated_aci(
-        q10_cqr, q90_cqr, y_true, gate,
-        alpha=1.0 - CONFIG["target_coverage"],
+        q10_cqr, q90_cqr, y_true, all_rows,
+        alpha=alpha_target,
     )
-    cov_agaci = stratified_coverage(y_true, q10_agaci, q90_agaci)
-    decomp_agaci = decomposed_occurrence_coverage(y_true, q10_agaci, q90_agaci, gate)
-    results["H-LGBM-TAN + AgACI"] = {
-        "MASE":  compute_mase(y_true, point_soft, y_train_full),
-        "RMSSE": compute_rmsse(y_true, point_soft, y_train_full),
-        "SPL":   scaled_pinball_loss(y_true, q10_agaci, q50_s, q90_agaci, y_train_full),
-        "CRPS":  compute_crps(y_true, q10_agaci, q50_s, q90_agaci),
-        "MIS":   compute_mis(y_true, q10_agaci, q90_agaci),
-        "SPEC":  compute_spec(y_true, point_soft),
-        "Cov(all)": cov_agaci["overall"],
-        "Cov(occ)": cov_agaci["occurrence"],
-        "recall_on_occ": decomp_agaci["classifier_recall_on_occ_days"],
-        "cov_occ_given_gate": decomp_agaci["cov_occ_given_gate_fired"],
-    }
+    results["H-LGBM-TAN + AgACI"] = _prob_entry(point_soft, q10_agaci, q50_s, q90_agaci, gate_theta)
 
     # --- Static CQR calibration on HYBRID backbone ---
-    # Recompute Qn specifically for Hybrid quantiles
     if cal_occ_mask.sum() > 0:
         q10_hyb_val = gate_val * q_preds_val[:, 0]
         q90_hyb_val = gate_val * q_preds_val[:, 2]
@@ -1526,69 +1505,172 @@ def run_single_split(train_inner, val_df, test_df, train_full, processed_df,
     n_cal = int(cal_occ_mask.sum())
     miss_frac = float(((gate_val == 0) & cal_occ_mask).sum() / max(n_cal, 1))
     print(f"  [CQR-HYB] seed={seed}  Qn_hyb={Qn_hyb:+.6f}  cal_n={n_cal}  "
-          f"val_positive_days_missed_by_gate={miss_frac:.3f}")
+          f"val_missed={miss_frac:.3f}  test_missed={test_miss_frac:.3f}")
 
-    q10_cqr_hyb, q90_cqr_hyb = apply_conformal_scale(q10_hyb, q90_hyb, gate, Qn_hyb)
-    cov_cqr_hyb = stratified_coverage(y_true, q10_cqr_hyb, q90_cqr_hyb)
-    decomp_cqr_hyb = decomposed_occurrence_coverage(y_true, q10_cqr_hyb, q90_cqr_hyb, gate)
-    results["H-LGBM-TAN Hybrid + CQR"] = {
-        "MASE":  compute_mase(y_true, point_hybrid, y_train_full),
-        "RMSSE": compute_rmsse(y_true, point_hybrid, y_train_full),
-        "SPL":   scaled_pinball_loss(y_true, q10_cqr_hyb, q50_hyb, q90_cqr_hyb, y_train_full),
-        "CRPS":  compute_crps(y_true, q10_cqr_hyb, q50_hyb, q90_cqr_hyb),
-        "MIS":   compute_mis(y_true, q10_cqr_hyb, q90_cqr_hyb),
-        "SPEC":  compute_spec(y_true, point_hybrid),
-        "Cov(all)": cov_cqr_hyb["overall"],
-        "Cov(occ)": cov_cqr_hyb["occurrence"],
-        "recall_on_occ": decomp_cqr_hyb["classifier_recall_on_occ_days"],
-        "cov_occ_given_gate": decomp_cqr_hyb["cov_occ_given_gate_fired"],
-        "Qn": Qn_hyb,
-        "val_missed_frac": miss_frac,
-    }
+    q10_cqr_hyb, q90_cqr_hyb = apply_conformal_scale(q10_hyb, q90_hyb, all_rows, Qn_hyb)
+    results["H-LGBM-TAN Hybrid + CQR"] = _prob_entry(
+        point_hybrid, q10_cqr_hyb, q50_hyb, q90_cqr_hyb, gate_theta,
+        extra={"Qn": Qn_hyb, "val_missed_frac": miss_frac, "test_missed_frac": test_miss_frac},
+    )
 
     # --- Adaptive Conformal Inference on HYBRID backbone ---
     q10_aci_hyb, q90_aci_hyb = adaptive_conformal_inference(
-        q10_cqr_hyb, q90_cqr_hyb, y_true, gate,
-        alpha=1.0 - CONFIG["target_coverage"],
+        q10_cqr_hyb, q90_cqr_hyb, y_true, all_rows,
+        alpha=alpha_target,
         gamma=CONFIG["aci_gamma"],
     )
-    cov_aci_hyb = stratified_coverage(y_true, q10_aci_hyb, q90_aci_hyb)
-    decomp_aci_hyb = decomposed_occurrence_coverage(y_true, q10_aci_hyb, q90_aci_hyb, gate)
-    results["H-LGBM-TAN Hybrid + ACI"] = {
-        "MASE":  compute_mase(y_true, point_hybrid, y_train_full),
-        "RMSSE": compute_rmsse(y_true, point_hybrid, y_train_full),
-        "SPL":   scaled_pinball_loss(y_true, q10_aci_hyb, q50_hyb, q90_aci_hyb, y_train_full),
-        "CRPS":  compute_crps(y_true, q10_aci_hyb, q50_hyb, q90_aci_hyb),
-        "MIS":   compute_mis(y_true, q10_aci_hyb, q90_aci_hyb),
-        "SPEC":  compute_spec(y_true, point_hybrid),
-        "Cov(all)": cov_aci_hyb["overall"],
-        "Cov(occ)": cov_aci_hyb["occurrence"],
-        "recall_on_occ": decomp_aci_hyb["classifier_recall_on_occ_days"],
-        "cov_occ_given_gate": decomp_aci_hyb["cov_occ_given_gate_fired"],
-    }
-    _t_cqr = time.perf_counter() - _t_cqr_start
+    results["H-LGBM-TAN Hybrid + ACI"] = _prob_entry(point_hybrid, q10_aci_hyb, q50_hyb, q90_aci_hyb, gate_theta)
+
+    # --- C4: Mondrian (gate-stratified) CQR on Hybrid and Soft backbones ---
+    q10_hyb_val_all = gate_val * q_preds_val[:, 0]
+    q90_hyb_val_all = gate_val * q_preds_val[:, 2]
+    Qn_mon_hyb = mondrian_cqr(
+        q10_hyb_val_all, q90_hyb_val_all, val_df["sales"].values, gate_val, alpha=alpha_target
+    )
+    q10_mon_hyb, q90_mon_hyb = apply_mondrian(q10_hyb, q90_hyb, gate_theta, Qn_mon_hyb)
+    results["H-LGBM-TAN Hybrid + Mondrian CQR"] = _prob_entry(
+        point_hybrid, q10_mon_hyb, q50_hyb, q90_mon_hyb, gate_theta,
+        extra={"Qn_g0": float(Qn_mon_hyb.get(0.0, float("nan"))),
+               "Qn_g1": float(Qn_mon_hyb.get(1.0, float("nan")))},
+    )
+
+    q10_soft_val_all = p_val * q_preds_val[:, 0]
+    q90_soft_val_all = p_val * q_preds_val[:, 2]
+    Qn_mon_soft = mondrian_cqr(
+        q10_soft_val_all, q90_soft_val_all, val_df["sales"].values, gate_val, alpha=alpha_target
+    )
+    q10_mon_soft, q90_mon_soft = apply_mondrian(q10_s, q90_s, gate_theta, Qn_mon_soft)
+    results["H-LGBM-TAN Soft + Mondrian CQR"] = _prob_entry(
+        point_soft, q10_mon_soft, q50_s, q90_mon_soft, gate_theta,
+        extra={"Qn_g0": float(Qn_mon_soft.get(0.0, float("nan"))),
+               "Qn_g1": float(Qn_mon_soft.get(1.0, float("nan")))},
+    )
+
+    t_calib = time.perf_counter() - _t_cqr_start
     _cpu_rss_mb = _psutil.Process().memory_info().rss / 1024**2
+    n_test = len(y_true)
+    lat_stage1_ms = float(1000.0 * t_stage1_pred / n_test * 1000.0)
+    lat_tan_ms = float(1000.0 * t_tan_pred / n_test * 1000.0)
+    lat_full_ms = float(1000.0 * (t_stage1_pred + t_tan_pred) / n_test * 1000.0)
+    t_hurdle_only = float(t_stage1_fit + t_stage1_pred)
+    t_full_pipeline = float(t_stage1_fit + t_stage1_pred + t_tan_fit + t_tan_val_pred + t_tan_pred + t_calib)
+    ratio_full_vs_hurdle = float(t_full_pipeline / t_hurdle_only) if t_hurdle_only > 0 else float("nan")
 
-    # --- Item 2: stage timing + memory table ---
+    results["_timing"] = {
+        "dataset": dataset,
+        "origin": origin_idx,
+        "seed": seed,
+        "n_test": int(n_test),
+        "t_stage1_fit": float(t_stage1_fit),
+        "t_stage1_pred": float(t_stage1_pred),
+        "t_lgbmqr_fit": float(t_lgbmqr_fit),
+        "t_lgbmqr_pred": float(t_lgbmqr_pred),
+        "t_tan_fit": float(t_tan_fit),
+        "t_tan_val_pred": float(t_tan_val_pred),
+        "t_tan_pred": float(t_tan_pred),
+        "t_calib": float(t_calib),
+        "lat_stage1_ms": lat_stage1_ms,
+        "lat_tan_ms": lat_tan_ms,
+        "lat_full_ms": lat_full_ms,
+        "cpu_rss_mb": float(_cpu_rss_mb),
+        "gpu_vram_mb": float(_gpu_vram_mb),
+        "t_hurdle_only": t_hurdle_only,
+        "t_full_pipeline": t_full_pipeline,
+        "ratio_full_vs_hurdle": ratio_full_vs_hurdle,
+    }
+
+    # --- C5: stage timing + memory table ---
     print(f"\n  [TIMING] seed={seed}")
-    print(f"    Stage1 (occ+tree):  {_t_stage1:.1f}s")
-    print(f"    LGBM-QR:            {_t_lgbmqr:.1f}s")
-    print(f"    TAN (train+pred):   {_t_tan:.1f}s")
-    print(f"    CQR/ACI (all):      {_t_cqr:.1f}s")
-    print(f"    CPU RAM (RSS):      {_cpu_rss_mb:.0f} MB")
-    print(f"    GPU VRAM (peak):    {_gpu_vram_mb:.0f} MB")
+    print(f"    Stage1 fit / pred:  {t_stage1_fit:.2f}s / {t_stage1_pred:.3f}s (lat={lat_stage1_ms:.1f} ms/1k)")
+    print(f"    LGBM-QR fit / pred: {t_lgbmqr_fit:.2f}s / {t_lgbmqr_pred:.3f}s")
+    print(f"    TAN fit/val/test:   {t_tan_fit:.1f}s / {t_tan_val_pred:.1f}s / {t_tan_pred:.1f}s (lat={lat_tan_ms:.1f} ms/1k)")
+    print(f"    Calibration (all):  {t_calib:.1f}s")
+    print(f"    Hurdle / Full / X:  {t_hurdle_only:.2f}s / {t_full_pipeline:.1f}s / {ratio_full_vs_hurdle:.1f}x")
+    print(f"    CPU RAM (RSS):      {_cpu_rss_mb:.0f} MB | GPU VRAM (peak): {_gpu_vram_mb:.0f} MB")
 
-    # --- Dump sample forecast for plot_ts.py ---
+    # --- C6: Save every forecast row and run metadata ---
+    pred_dir = REV2_DIR / "predictions"
+    meta_dir = REV2_DIR / "run_meta"
+    pred_dir.mkdir(parents=True, exist_ok=True)
+    meta_dir.mkdir(parents=True, exist_ok=True)
+
+    pred_df = pd.DataFrame({
+        "series_id": test_df["series_id"].values,
+        "date": pd.to_datetime(test_df["date"]).dt.strftime("%Y-%m-%d").values,
+        "y": y_true,
+        "p_hat": p_test,
+        "gate_theta": gate_theta,
+        "point_plain": plain_preds,
+        "point_hard": point_hard,
+        "point_hybrid": point_hybrid,
+        "q10_raw_tan": q_preds_test[:, 0], "q50_raw_tan": q_preds_test[:, 1], "q90_raw_tan": q_preds_test[:, 2],
+        "q10_hard": q10_h, "q50_hard": q50_h, "q90_hard": q90_h,
+        "q10_soft": q10_s, "q50_soft": q50_s, "q90_soft": q90_s,
+        "q10_hybrid": q10_hyb, "q50_hybrid": q50_hyb, "q90_hybrid": q90_hyb,
+        "q10_mixture": q10_mix, "q50_mixture": q50_mix, "q90_mixture": q90_mix,
+        "q10_lgbmqr": q10_lgbm, "q50_lgbmqr": q50_lgbm, "q90_lgbmqr": q90_lgbm,
+        "q10_soft_cqr": q10_cqr, "q50_soft_cqr": q50_s, "q90_soft_cqr": q90_cqr,
+        "q10_soft_aci": q10_aci, "q50_soft_aci": q50_s, "q90_soft_aci": q90_aci,
+        "q10_soft_agaci": q10_agaci, "q50_soft_agaci": q50_s, "q90_soft_agaci": q90_agaci,
+        "q10_hyb_cqr": q10_cqr_hyb, "q50_hyb_cqr": q50_hyb, "q90_hyb_cqr": q90_cqr_hyb,
+        "q10_hyb_aci": q10_aci_hyb, "q50_hyb_aci": q50_hyb, "q90_hyb_aci": q90_aci_hyb,
+        "q10_hyb_mondrian": q10_mon_hyb, "q50_hyb_mondrian": q50_hyb, "q90_hyb_mondrian": q90_mon_hyb,
+        "q10_soft_mondrian": q10_mon_soft, "q50_soft_mondrian": q50_s, "q90_soft_mondrian": q90_mon_soft,
+    })
+    pred_path = pred_dir / f"{dataset}_o{origin_idx}_s{seed}.csv.gz"
+    pred_df.to_csv(pred_path, index=False, compression="gzip")
+
+    S1 = float(np.mean(np.abs(np.diff(y_train_full))))
+    S2 = float(np.mean(np.diff(y_train_full) ** 2))
+    meta_dict = {
+        "dataset": dataset,
+        "origin": origin_idx,
+        "seed": int(seed),
+        "origin_date": origin_date,
+        "n_test": int(n_test),
+        "theta": float(theta),
+        "w": float(w),
+        "S1": S1,
+        "S2": S2,
+        "Qn_soft": float(Qn),
+        "Qn_hyb": float(Qn_hyb),
+        "Qn_mondrian_hyb_g0": float(Qn_mon_hyb.get(0.0, float("nan"))),
+        "Qn_mondrian_hyb_g1": float(Qn_mon_hyb.get(1.0, float("nan"))),
+        "Qn_mondrian_soft_g0": float(Qn_mon_soft.get(0.0, float("nan"))),
+        "Qn_mondrian_soft_g1": float(Qn_mon_soft.get(1.0, float("nan"))),
+        "val_occ_cov_raw": float(cal_occ_coverage_raw) if not np.isnan(cal_occ_coverage_raw) else None,
+        "val_missed_frac": float(miss_frac),
+        "test_missed_frac": float(test_miss_frac),
+        "y_tail": float(y_tail),
+        "timing": results["_timing"],
+    }
+    meta_path = meta_dir / f"{dataset}_o{origin_idx}_s{seed}.json"
+    meta_path.write_text(json.dumps(meta_dict, indent=2), encoding="utf-8")
+
+    # --- C7: Dump sample forecast for final rolling origin, seed 42 ---
     target_series = "16014"
-    if target_series in test_df["series_id"].astype(str).values:
+    if (
+        origin_idx == n_origins - 1
+        and int(seed) == 42
+        and target_series in test_df["series_id"].astype(str).values
+    ):
         idx_mask = (test_df["series_id"].astype(str) == target_series).values
-        sample_df = test_df.iloc[idx_mask].copy()
-        sample_df["point_hybrid"] = point_hybrid[idx_mask]
-        sample_df["q10_aci"] = q10_aci_hyb[idx_mask]
-        sample_df["q90_aci"] = q90_aci_hyb[idx_mask]
-        sample_df.to_csv("sample_forecast.csv", index=False)
-        print("Saved sample_forecast.csv for item 16014!")
-
+        sample_df = pd.DataFrame({
+            "date": pd.to_datetime(test_df.loc[idx_mask, "date"]).dt.strftime("%Y-%m-%d").values,
+            "sales": y_true[idx_mask],
+            "point_hybrid": point_hybrid[idx_mask],
+            "q10_mixture": q10_mix[idx_mask],
+            "q90_mixture": q90_mix[idx_mask],
+            "q10_soft_aci": q10_aci[idx_mask],
+            "q90_soft_aci": q90_aci[idx_mask],
+            "q10_agaci": q10_agaci[idx_mask],
+            "q90_agaci": q90_agaci[idx_mask],
+            "q10_hyb_aci": q10_aci_hyb[idx_mask],
+            "q90_hyb_aci": q90_aci_hyb[idx_mask],
+        })
+        sf_path = REV2_DIR / "sample_forecast_16014.csv"
+        sample_df.to_csv(sf_path, index=False)
+        print(f"Saved {sf_path} for item 16014 (origin={origin_idx}, seed={seed})!")
 
     # --- Diebold-Mariano tests ---
     err_soft   = y_true - point_soft
@@ -1670,6 +1752,10 @@ def run_full_experiment(dataset: str = "synthetic", **kwargs):
                     seed=seed,
                     test_horizon_days=test_horizon,
                     seq_len=seq_len,
+                    origin_idx=origin_idx,
+                    n_origins=len(splits),
+                    origin_date=split["origin_date"],
+                    dataset=dataset,
                     verbose=False,
                 )
                 res["_origin"] = origin_idx
@@ -1691,9 +1777,12 @@ def run_full_experiment(dataset: str = "synthetic", **kwargs):
     model_names = ["Croston", "SBA", "TSB", "Naive Prob.", "Plain Ens.", "Hurdle-only",
                    "Hurdle-LGBM-QR", "H-LGBM-TAN (hard)", "H-LGBM-TAN (soft)", "H-LGBM-TAN (hybrid)",
                    "H-LGBM-TAN + CQR", "H-LGBM-TAN + ACI", "H-LGBM-TAN + AgACI",
-                   "H-LGBM-TAN Hybrid + CQR", "H-LGBM-TAN Hybrid + ACI", "H-LGBM-TAN (mixture)"] + [f"H-LGBM-TAN + ACI (g={g})" for g in [0.001, 0.005, 0.01, 0.02, 0.05, 0.10]]
-    metrics = ["MASE", "RMSSE", "SPL", "CRPS", "MIS", "SPEC", "Cov(all)", "Cov(occ)", "Qn",
-               "val_occ_cov_raw", "val_missed_frac"]
+                   "H-LGBM-TAN Hybrid + CQR", "H-LGBM-TAN Hybrid + ACI",
+                   "H-LGBM-TAN Hybrid + Mondrian CQR", "H-LGBM-TAN Soft + Mondrian CQR",
+                   "H-LGBM-TAN (mixture)"] + [f"H-LGBM-TAN + ACI (g={g})" for g in [0.001, 0.005, 0.01, 0.02, 0.05, 0.10]]
+    metrics = ["MASE", "RMSSE", "SPL", "CRPS", "MIS", "MIS_a010", "SPEC", "Cov(all)", "Cov(occ)",
+               "Cov(tail)", "Shortfall(tail)", "n_tail", "Qn", "Qn_g0", "Qn_g1",
+               "val_occ_cov_raw", "val_missed_frac", "test_missed_frac"]
 
     summary_rows = []
     for model in model_names:
@@ -1777,21 +1866,33 @@ def run_full_experiment(dataset: str = "synthetic", **kwargs):
                   "This trade-off must be disclosed in the manuscript.")
 
     # --- DM tests ---
+    dm_rows = []
     def _dm_summary(key, label):
         vals = [r["_dm_tests"][key] for r in all_results
                 if "_dm_tests" in r and key in r["_dm_tests"]]
         if not vals:
             return
-        stats = np.array([d["stat"] for d in vals])
-        ps    = np.array([d["p"]    for d in vals])
+        stats_arr = np.array([d["stat"] for d in vals])
+        ps_arr    = np.array([d["p"]    for d in vals])
         # Stouffer's method to combine p-values across folds/seeds
         import scipy.stats as _st
-        z_combined = np.sum(stats) / np.sqrt(len(stats))
-        p_combined = 2 * (1 - _st.norm.cdf(abs(z_combined)))
+        z_combined = np.sum(stats_arr) / np.sqrt(len(stats_arr))
+        p_combined = float(2 * (1 - _st.norm.cdf(abs(z_combined))))
         sig = "***" if p_combined < 0.001 else ("**" if p_combined < 0.01
               else ("*" if p_combined < 0.05 else "(ns)"))
-        print(f"  {label:<30s}  avg_stat={np.mean(stats):+.3f}  "
-              f"avg_p={np.mean(ps):.4f}  combined_p={p_combined:.4f} {sig}")
+        dm_rows.append({
+            "dataset": dataset,
+            "comparison": label,
+            "key": key,
+            "n_runs": len(vals),
+            "avg_stat": float(np.mean(stats_arr)),
+            "avg_p": float(np.mean(ps_arr)),
+            "z_combined": float(z_combined),
+            "combined_p": p_combined,
+            "sig": sig,
+        })
+        print(f"  {label:<30s}  avg_stat={np.mean(stats_arr):+.3f}  "
+              f"avg_p={np.mean(ps_arr):.4f}  combined_p={p_combined:.4f} {sig}")
         print(f"    (negative stat = first model is BETTER; "
               f"p < 0.05 threshold for significance)")
 
@@ -1805,11 +1906,14 @@ def run_full_experiment(dataset: str = "synthetic", **kwargs):
 
     # --- Timing ---
     print("\n--- Timing (average per run) ---")
-    timing_keys = ["baselines", "plain_ensemble", "stage1", "stage2_train", "stage2_infer"]
-    for key in timing_keys:
-        vals = [r["_timings"][key] for r in all_results if key in r.get("_timings", {})]
-        if vals:
-            print(f"  {key}: {np.mean(vals):.1f}s (std={np.std(vals):.1f}s)")
+    timing_rows = [r["_timing"] for r in all_results if "_timing" in r]
+    if timing_rows:
+        tdf = pd.DataFrame(timing_rows)
+        for col in ["t_stage1_fit", "t_stage1_pred", "t_lgbmqr_fit", "t_lgbmqr_pred",
+                    "t_tan_fit", "t_tan_val_pred", "t_tan_pred", "t_calib",
+                    "lat_stage1_ms", "lat_tan_ms", "lat_full_ms",
+                    "cpu_rss_mb", "gpu_vram_mb", "t_hurdle_only", "t_full_pipeline", "ratio_full_vs_hurdle"]:
+            print(f"  {col:<22s}: {tdf[col].mean():.3f} ± {tdf[col].std(ddof=0):.3f}")
     print(f"  Total experiment: {total_time:.1f}s")
 
     # --- Key findings ---
@@ -1837,11 +1941,15 @@ def run_full_experiment(dataset: str = "synthetic", **kwargs):
             pp = (aci_cov[0] - cqr_cov[0]) * 100
             print(f"     -> ACI improves occurrence coverage by {pp:.1f}pp over static CQR")
 
-    # Save results
-    filename = "carparts_results.csv" if dataset == "carparts" else "results_summary.csv"
-    summary_df.to_csv(filename, index=False)
-    if dataset == "uci":
-        summary_df.to_csv("uci_results.csv", index=False)
+    # Save rev2 results cleanly for all datasets (C5, C8)
+    REV2_DIR.mkdir(parents=True, exist_ok=True)
+    results_out = REV2_DIR / f"{dataset}_results.csv"
+    summary_df.to_csv(results_out, index=False)
+    dm_out = REV2_DIR / f"{dataset}_dm_tests.csv"
+    pd.DataFrame(dm_rows).to_csv(dm_out, index=False)
+    if timing_rows:
+        timing_out = REV2_DIR / f"{dataset}_timing_runs.csv"
+        pd.DataFrame(timing_rows).to_csv(timing_out, index=False)
 
     # --- B5: Paired Bootstrap CI ---
     print("\n--- B5: Paired Bootstrap CI on MASE ---")
@@ -1860,7 +1968,7 @@ def run_full_experiment(dataset: str = "synthetic", **kwargs):
     except Exception as e:
         print("  Error computing B5 paired bootstrap:", e)
 
-    print(f"\nResults saved to {filename}")
+    print(f"\nResults saved to {results_out}")
 
     return summary_df, all_results
 
