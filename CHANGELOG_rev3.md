@@ -56,3 +56,15 @@
   - **UCI (`23.4s`):** `MASE = 1.329 ± 0.175`, `RMSSE = 0.630 ± 0.103`, `SPL = 0.419 ± 0.021`, `CRPS = 24.48 ± 0.56`, `MIS = 230.72 ± 15.78`, `Cov(all) = 0.889 ± 0.012`, `Cov(occ) = 0.734 ± 0.011`, `Cov(tail) = 0.079 ± 0.013`, `Shortfall(tail) = 326.82 ± 103.58`
   - **Car Parts (`26.8s`):** `MASE = 0.701 ± 0.042`, `RMSSE = 0.618 ± 0.032`, `SPL = 0.193 ± 0.016`, `CRPS = 0.381 ± 0.041`, `MIS = 2.93 ± 0.24`, `Cov(all) = 0.921 ± 0.008`, `Cov(occ) = 0.742 ± 0.006`, `Cov(tail) = 0.238 ± 0.016`, `Shortfall(tail) = 2.15 ± 0.17`
   - **M5 (`685.7s`):** `MASE = 1.030 ± 0.037`, `RMSSE = 0.793 ± 0.025`, `SPL = 0.338 ± 0.010`, `CRPS = 0.566 ± 0.025`, `MIS = 4.20 ± 0.18`, `Cov(all) = 0.911 ± 0.010`, `Cov(occ) = 0.788 ± 0.002`, `Cov(tail) = 0.648 ± 0.010`, `Shortfall(tail) = 1.98 ± 0.29`.
+
+## F3 — Combined Two-Way `(runs × series)` Bootstrap (`code/rev3/bootstrap_two_way.py`)
+
+- Built `code/rev3/bootstrap_two_way.py` evaluating paired differences across 4 model contrasts on UCI (`rev2`, 15 runs × 200 series) and Car Parts (`rev3` Snyder 1,046, 15 runs × 1,046 series) with 5,000 bootstrap replicates (`seed=0`) under three resampling schemes (`two_way_5000`, `series_only_5000`, `runs_only_5000`), saved to `results/rev3/bootstrap_two_way.csv` (24 rows) and `results/rev3/log_f3_bootstrap.txt`:
+  - `uci` `MASE(Hurdle-only) − MASE(Hybrid)`: `+0.0334`, two-way 95% CI `[+0.0212, +0.0494]` (excludes 0)
+  - `uci` `SPL(Mixture) − SPL(Hybrid)`: `-0.0098`, two-way 95% CI `[-0.0129, -0.0069]` (excludes 0)
+  - `uci` `SPL(Mixture) − SPL(Soft + ACI)`: `+0.0146`, two-way 95% CI `[+0.0058, +0.0246]` (excludes 0; Soft + ACI lower SPL on UCI)
+  - `uci` `SPL(Mixture) − SPL(TSB-empirical mixture)`: `+0.0109`, two-way 95% CI `[-0.0145, +0.0278]` (crosses 0; both one-way CIs also cross 0)
+  - `carparts` `MASE(Hurdle-only) − MASE(Hybrid)`: `-0.0116`, two-way 95% CI `[-0.0246, +0.0007]` (**crosses 0**, whereas `series_only_5000` `[-0.0166, -0.0067]` and `runs_only_5000` `[-0.0231, -0.0001]` exclude 0)
+  - `carparts` `SPL(Mixture) − SPL(Hybrid)`: `-0.1180`, two-way 95% CI `[-0.1310, -0.1041]` (excludes 0)
+  - `carparts` `SPL(Mixture) − SPL(Soft + ACI)`: `-0.0218`, two-way 95% CI `[-0.0236, -0.0200]` (excludes 0)
+  - `carparts` `SPL(Mixture) − SPL(TSB-empirical mixture)`: `-0.0098`, two-way 95% CI `[-0.0123, -0.0072]` (excludes 0).
