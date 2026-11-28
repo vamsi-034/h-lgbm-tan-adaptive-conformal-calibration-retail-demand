@@ -1587,6 +1587,24 @@ def run_single_split(train_inner, val_df, test_df, train_full, processed_df,
                "Qn_g1": float(Qn_mon_soft.get(1.0, float("nan")))},
     )
 
+    # --- Rev5: pooled additive CQR controls (one group; R1-4) ---
+    y_val = val_df["sales"].values
+    one_val = np.zeros(len(y_val))
+    one_test = np.zeros(len(y_true))
+    pool = {}
+    for bb, (lo_v, hi_v, lo_t, hi_t, q50_t, pt) in {
+        "Hybrid": (q10_hyb_val_all, q90_hyb_val_all, q10_hyb, q90_hyb, q50_hyb, point_hybrid),
+        "Soft":   (q10_soft_val_all, q90_soft_val_all, q10_s, q90_s, q50_s, point_soft),
+    }.items():
+        for tag, m in (("all days", np.ones(len(y_val), bool)), ("positive days", cal_occ_mask)):
+            Qd = mondrian_cqr(lo_v[m], hi_v[m], y_val[m], one_val[m], alpha=alpha_target)
+            lo_a, hi_a = apply_mondrian(lo_t, hi_t, one_test, Qd)
+            name = f"H-LGBM-TAN {bb} + Pooled additive CQR ({tag})"
+            results[name] = _prob_entry(pt, lo_a, q50_t, hi_a, gate_theta,
+                                        extra={"Qn": float(Qd.get(0.0, float("nan")))})
+            key = f"{bb.lower()}_pooladd_{'all' if tag == 'all days' else 'pos'}"
+            pool[key] = (lo_a, q50_t, hi_a, float(Qd.get(0.0, float("nan"))))
+
     t_calib = time.perf_counter() - _t_cqr_start
     _cpu_rss_mb = _psutil.Process().memory_info().rss / 1024**2
     n_test = len(y_true)
@@ -1657,6 +1675,9 @@ def run_single_split(train_inner, val_df, test_df, train_full, processed_df,
         "q10_hyb_aci": q10_aci_hyb, "q50_hyb_aci": q50_hyb, "q90_hyb_aci": q90_aci_hyb,
         "q10_hyb_mondrian": q10_mon_hyb, "q50_hyb_mondrian": q50_hyb, "q90_hyb_mondrian": q90_mon_hyb,
         "q10_soft_mondrian": q10_mon_soft, "q50_soft_mondrian": q50_s, "q90_soft_mondrian": q90_mon_soft,
+        **{f"q10_{k}": v[0] for k, v in pool.items()},
+        **{f"q50_{k}": v[1] for k, v in pool.items()},
+        **{f"q90_{k}": v[2] for k, v in pool.items()},
     })
     pred_path = pred_dir / f"{dataset}_o{origin_idx}_s{seed}.csv.gz"
     pred_df.to_csv(pred_path, index=False, compression="gzip")
@@ -1679,6 +1700,7 @@ def run_single_split(train_inner, val_df, test_df, train_full, processed_df,
         "Qn_mondrian_hyb_g1": float(Qn_mon_hyb.get(1.0, float("nan"))),
         "Qn_mondrian_soft_g0": float(Qn_mon_soft.get(0.0, float("nan"))),
         "Qn_mondrian_soft_g1": float(Qn_mon_soft.get(1.0, float("nan"))),
+        **{f"Qn_{k}": v[3] for k, v in pool.items()},
         "val_occ_cov_raw": float(cal_occ_coverage_raw) if not np.isnan(cal_occ_coverage_raw) else None,
         "val_missed_frac": float(miss_frac),
         "test_missed_frac": float(test_miss_frac),
@@ -1821,6 +1843,10 @@ def run_full_experiment(dataset: str = "synthetic", **kwargs):
                    "H-LGBM-TAN + CQR", "H-LGBM-TAN + ACI", "H-LGBM-TAN + AgACI",
                    "H-LGBM-TAN Hybrid + CQR", "H-LGBM-TAN Hybrid + ACI",
                    "H-LGBM-TAN Hybrid + Mondrian CQR", "H-LGBM-TAN Soft + Mondrian CQR",
+                   "H-LGBM-TAN Hybrid + Pooled additive CQR (all days)",
+                   "H-LGBM-TAN Hybrid + Pooled additive CQR (positive days)",
+                   "H-LGBM-TAN Soft + Pooled additive CQR (all days)",
+                   "H-LGBM-TAN Soft + Pooled additive CQR (positive days)",
                    "H-LGBM-TAN (mixture)"] + [f"H-LGBM-TAN + ACI (g={g})" for g in [0.001, 0.005, 0.01, 0.02, 0.05, 0.10]]
     metrics = ["MASE", "RMSSE", "SPL", "CRPS", "MIS", "MIS_a010", "SPEC", "Cov(all)", "Cov(occ)",
                "Cov(tail)", "Shortfall(tail)", "n_tail", "Qn", "Qn_g0", "Qn_g1",
