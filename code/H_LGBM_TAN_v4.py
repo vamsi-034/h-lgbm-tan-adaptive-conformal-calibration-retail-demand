@@ -1114,6 +1114,86 @@ def additive_aci_positive(q10_in, q90_in, y_true,
     return lo, hi, {"final_alpha_t": alpha_t, "final_Q": Q, "n_updates": len(scores)}
 
 
+def _day_blocks(dates):
+    """Row indices grouped by calendar date, in ascending date order."""
+    order = np.argsort(dates, kind="stable")
+    _, starts = np.unique(dates[order], return_index=True)
+    bounds = list(starts) + [len(order)]
+    return [order[bounds[k]:bounds[k + 1]] for k in range(len(starts))]
+
+
+def aci_calendar(q10_in, q90_in, y_true, dates,
+                 alpha: float = 0.20, gamma: float = 0.02,
+                 additive: bool = False, positive_only: bool = False,
+                 min_width: float = 1e-3, warmup: int = 5):
+    """ACI run in calendar order without look-ahead.
+
+    For each test date (ascending): the current shift is applied to every row
+    of that date; only then are that date's demands revealed. The rows used for
+    updating (all rows, or positive-demand rows if positive_only) add their
+    scores, alpha_t takes one step using that date's miscoverage rate, and the
+    shift for the next date is recomputed.
+    additive=False: normalized score, shift = Q * width (as in the original ACI).
+    additive=True:  additive score, shift = Q in demand units.
+    """
+    y_true = np.asarray(y_true, dtype=float)
+    lo = np.array(q10_in, dtype=float, copy=True)
+    hi = np.array(q90_in, dtype=float, copy=True)
+    alpha_t, Q, scores = alpha, 0.0, []
+    for idx in _day_blocks(np.asarray(dates)):
+        w = np.ones(len(idx)) if additive else np.maximum(q90_in[idx] - q10_in[idx], min_width)
+        lo[idx] = np.maximum(0.0, q10_in[idx] - Q * w)
+        hi[idx] = q90_in[idx] + Q * w
+        keep = (y_true[idx] > 0) if positive_only else np.ones(len(idx), dtype=bool)
+        u, wu = idx[keep], w[keep]
+        if len(u) == 0:
+            continue
+        scores.extend(np.maximum((q10_in[u] - y_true[u]) / wu,
+                                 (y_true[u] - q90_in[u]) / wu).tolist())
+        err = 1.0 - float(np.mean((y_true[u] >= lo[u]) & (y_true[u] <= hi[u])))
+        alpha_t = float(np.clip(alpha_t + gamma * (alpha - err), 0.01, 0.99))
+        if len(scores) >= warmup:
+            level = min(1.0, np.ceil((len(scores) + 1) * (1 - alpha_t)) / len(scores))
+            Q = max(0.0, float(np.quantile(scores, level)))
+    return lo, hi, {"final_alpha_t": alpha_t, "final_Q": Q, "n_updates": len(scores)}
+
+
+def agaci_calendar(q10_in, q90_in, y_true, dates,
+                   alpha: float = 0.20,
+                   gammas: tuple = (0.001, 0.005, 0.01, 0.02, 0.05, 0.1),
+                   min_width: float = 1e-3, warmup: int = 5):
+    """AgACI run in calendar order without look-ahead (normalized score, all rows).
+    One step per date for every expert; expert weights use that date's miscoverage."""
+    y_true = np.asarray(y_true, dtype=float)
+    K = len(gammas)
+    alpha_ts = np.full(K, alpha, dtype=float)
+    Qn_ts = np.zeros(K, dtype=float)
+    weights = np.ones(K, dtype=float)
+    eta = np.sqrt(8.0 * np.log(K))
+    scores = []
+    lo = np.array(q10_in, dtype=float, copy=True)
+    hi = np.array(q90_in, dtype=float, copy=True)
+    for idx in _day_blocks(np.asarray(dates)):
+        w = np.maximum(q90_in[idx] - q10_in[idx], min_width)
+        if not np.isfinite(weights.sum()) or weights.sum() == 0:
+            weights = np.ones(K, dtype=float)
+        Q_mix = float(np.dot(weights / weights.sum(), Qn_ts))
+        lo[idx] = np.maximum(0.0, q10_in[idx] - Q_mix * w)
+        hi[idx] = q90_in[idx] + Q_mix * w
+        scores.extend(np.maximum((q10_in[idx] - y_true[idx]) / w,
+                                 (y_true[idx] - q90_in[idx]) / w).tolist())
+        for k, g in enumerate(gammas):
+            lo_k = np.maximum(0.0, q10_in[idx] - Qn_ts[k] * w)
+            hi_k = q90_in[idx] + Qn_ts[k] * w
+            err_k = 1.0 - float(np.mean((y_true[idx] >= lo_k) & (y_true[idx] <= hi_k)))
+            alpha_ts[k] = float(np.clip(alpha_ts[k] + g * (alpha - err_k), 0.01, 0.99))
+            if len(scores) >= warmup:
+                level = min(1.0, np.ceil((len(scores) + 1) * (1 - alpha_ts[k])) / len(scores))
+                Qn_ts[k] = max(0.0, float(np.quantile(scores, level)))
+            weights[k] = float(np.clip(weights[k] * np.exp(-eta * err_k), 1e-15, 1e15))
+    return lo, hi
+
+
 # ============================================================================
 # 9. PLAIN ENSEMBLE BASELINE & LGBM QUANTILE REGRESSOR
 # ============================================================================
@@ -1531,19 +1611,18 @@ def run_single_split(train_inner, val_df, test_df, train_full, processed_df,
 
     # --- Adaptive Conformal Inference ---
     alpha_target = 1.0 - CONFIG["target_coverage"]
-    q10_aci, q90_aci = adaptive_conformal_inference(
-        q10_cqr, q90_cqr, y_true, all_rows,
-        alpha=alpha_target,
-        gamma=CONFIG["aci_gamma"],
-    )
+    dates_test = pd.to_datetime(test_df["date"]).values   # aligned with y_true
+    assert len(dates_test) == len(y_true)
+    q10_aci, q90_aci, _ = aci_calendar(q10_cqr, q90_cqr, y_true, dates_test,
+                                       alpha=alpha_target, gamma=CONFIG["aci_gamma"])
     results["H-LGBM-TAN + ACI"] = _prob_entry(point_soft, q10_aci, q50_s, q90_aci, gate_theta)
+    q10_aci_so, q90_aci_so = adaptive_conformal_inference(
+        q10_cqr, q90_cqr, y_true, all_rows, alpha=alpha_target, gamma=CONFIG["aci_gamma"])
+    results["H-LGBM-TAN + ACI (series order)"] = _prob_entry(point_soft, q10_aci_so, q50_s, q90_aci_so, gate_theta)
     
     for g in [0.001, 0.005, 0.01, 0.02, 0.05, 0.10]:
-        q10_g, q90_g = adaptive_conformal_inference(
-            q10_cqr, q90_cqr, y_true, all_rows,
-            alpha=alpha_target,
-            gamma=g,
-        )
+        q10_g, q90_g, _ = aci_calendar(q10_cqr, q90_cqr, y_true, dates_test,
+                                       alpha=alpha_target, gamma=g)
         cov_g = stratified_coverage(y_true, q10_g, q90_g)
         decomp_g = decomposed_occurrence_coverage(y_true, q10_g, q90_g, gate_theta)
         results[f"H-LGBM-TAN + ACI (g={g})"] = {
@@ -1555,10 +1634,9 @@ def run_single_split(train_inner, val_df, test_df, train_full, processed_df,
         }
 
     # --- AgACI calibration ---
-    q10_agaci, q90_agaci = aggregated_aci(
-        q10_cqr, q90_cqr, y_true, all_rows,
-        alpha=alpha_target,
-    )
+    q10_agaci, q90_agaci = agaci_calendar(q10_cqr, q90_cqr, y_true, dates_test, alpha=alpha_target)
+    q10_agaci_so, q90_agaci_so = aggregated_aci(q10_cqr, q90_cqr, y_true, all_rows, alpha=alpha_target)
+    results["H-LGBM-TAN + AgACI (series order)"] = _prob_entry(point_soft, q10_agaci_so, q50_s, q90_agaci_so, gate_theta)
     results["H-LGBM-TAN + AgACI"] = _prob_entry(point_soft, q10_agaci, q50_s, q90_agaci, gate_theta)
 
     # --- Static CQR calibration on HYBRID backbone ---
@@ -1586,11 +1664,12 @@ def run_single_split(train_inner, val_df, test_df, train_full, processed_df,
     )
 
     # --- Adaptive Conformal Inference on HYBRID backbone ---
-    q10_aci_hyb, q90_aci_hyb = adaptive_conformal_inference(
-        q10_cqr_hyb, q90_cqr_hyb, y_true, all_rows,
-        alpha=alpha_target,
-        gamma=CONFIG["aci_gamma"],
-    )
+    q10_aci_hyb, q90_aci_hyb, _ = aci_calendar(q10_cqr_hyb, q90_cqr_hyb, y_true, dates_test,
+                                               alpha=alpha_target, gamma=CONFIG["aci_gamma"])
+    q10_aci_hyb_so, q90_aci_hyb_so = adaptive_conformal_inference(
+        q10_cqr_hyb, q90_cqr_hyb, y_true, all_rows, alpha=alpha_target, gamma=CONFIG["aci_gamma"])
+    results["H-LGBM-TAN Hybrid + ACI (series order)"] = _prob_entry(
+        point_hybrid, q10_aci_hyb_so, q50_hyb, q90_aci_hyb_so, gate_theta)
     results["H-LGBM-TAN Hybrid + ACI"] = _prob_entry(point_hybrid, q10_aci_hyb, q50_hyb, q90_aci_hyb, gate_theta)
 
     # --- C4: Mondrian (gate-stratified) CQR on Hybrid and Soft backbones ---
@@ -1640,8 +1719,11 @@ def run_single_split(train_inner, val_df, test_df, train_full, processed_df,
     aci_pos = {}
     for bb, pt in (("Hybrid", point_hybrid), ("Soft", point_soft)):
         lo0, q50_t, hi0, _ = pool[f"{bb.lower()}_pooladd_pos"]
-        lo_r, hi_r, info = additive_aci_positive(
-            lo0, hi0, y_true, alpha=alpha_target, gamma=CONFIG["aci_gamma"])
+        lo_r, hi_r, info = aci_calendar(lo0, hi0, y_true, dates_test, alpha=alpha_target,
+                                        gamma=CONFIG["aci_gamma"], additive=True, positive_only=True)
+        lo_so, hi_so, _ = additive_aci_positive(lo0, hi0, y_true, alpha=alpha_target, gamma=CONFIG["aci_gamma"])
+        results[f"H-LGBM-TAN {bb} + Additive ACI (positive days, series order)"] = _prob_entry(
+            pt, lo_so, q50_t, hi_so, gate_theta)
         results[f"H-LGBM-TAN {bb} + Additive ACI (positive days)"] = _prob_entry(
             pt, lo_r, q50_t, hi_r, gate_theta,
             extra={"Qn": info["final_Q"], "final_alpha_t": info["final_alpha_t"],
@@ -1716,6 +1798,9 @@ def run_single_split(train_inner, val_df, test_df, train_full, processed_df,
         "q10_soft_agaci": q10_agaci, "q50_soft_agaci": q50_s, "q90_soft_agaci": q90_agaci,
         "q10_hyb_cqr": q10_cqr_hyb, "q50_hyb_cqr": q50_hyb, "q90_hyb_cqr": q90_cqr_hyb,
         "q10_hyb_aci": q10_aci_hyb, "q50_hyb_aci": q50_hyb, "q90_hyb_aci": q90_aci_hyb,
+        "q10_soft_aci_so": q10_aci_so, "q90_soft_aci_so": q90_aci_so,
+        "q10_soft_agaci_so": q10_agaci_so, "q90_soft_agaci_so": q90_agaci_so,
+        "q10_hyb_aci_so": q10_aci_hyb_so, "q90_hyb_aci_so": q90_aci_hyb_so,
         "q10_hyb_mondrian": q10_mon_hyb, "q50_hyb_mondrian": q50_hyb, "q90_hyb_mondrian": q90_mon_hyb,
         "q10_soft_mondrian": q10_mon_soft, "q50_soft_mondrian": q50_s, "q90_soft_mondrian": q90_mon_soft,
         **{f"q10_{k}": v[0] for k, v in pool.items()},
@@ -1898,6 +1983,11 @@ def run_full_experiment(dataset: str = "synthetic", **kwargs):
                    "H-LGBM-TAN Soft + Pooled additive CQR (positive days)",
                    "H-LGBM-TAN Hybrid + Additive ACI (positive days)",
                    "H-LGBM-TAN Soft + Additive ACI (positive days)",
+                   "H-LGBM-TAN + ACI (series order)",
+                   "H-LGBM-TAN + AgACI (series order)",
+                   "H-LGBM-TAN Hybrid + ACI (series order)",
+                   "H-LGBM-TAN Hybrid + Additive ACI (positive days, series order)",
+                   "H-LGBM-TAN Soft + Additive ACI (positive days, series order)",
                    "H-LGBM-TAN (mixture)"] + [f"H-LGBM-TAN + ACI (g={g})" for g in [0.001, 0.005, 0.01, 0.02, 0.05, 0.10]]
     metrics = ["MASE", "RMSSE", "SPL", "CRPS", "MIS", "MIS_a010", "SPEC", "Cov(all)", "Cov(occ)",
                "Cov(tail)", "Shortfall(tail)", "n_tail", "Qn", "Qn_g0", "Qn_g1",

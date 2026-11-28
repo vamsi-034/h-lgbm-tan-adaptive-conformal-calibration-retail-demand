@@ -1,0 +1,6 @@
+dataset,comparison,key,n_runs,avg_stat,avg_p,z_combined,combined_p,sig
+uci,Soft   vs Plain,soft_vs_plain,15,0.9904412789596557,0.4854210091913006,3.8359625788071208,0.00012507345257306568,***
+uci,Hard   vs Plain,hard_vs_plain,15,1.36012487508292,0.3701634263176459,5.267740989958592,1.381127872068788e-07,***
+uci,Hybrid vs Plain,hybrid_vs_plain,15,0.9904412789596557,0.4854210091913006,3.8359625788071208,0.00012507345257306568,***
+uci,Soft   vs Hybrid  [coupling ablation],soft_vs_hybrid,15,0.0,1.0,0.0,1.0,(ns)
+uci,Soft   vs Hard    [coupling ablation],soft_vs_hard,15,-0.39716649496441886,0.3953328195987747,-1.538219220668766,0.12399502293827891,(ns)

@@ -15,7 +15,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 
 
 def main():
-    csv_file = REPO_ROOT / "results" / "rev2" / "sample_forecast_16014.csv"
+    csv_file = REPO_ROOT / "results" / "rev7" / "sample_forecast_16014.csv"
     if not csv_file.exists():
         raise FileNotFoundError(f"Expected rev2 sample forecast CSV at {csv_file}")
 

@@ -1,0 +1,6 @@
+dataset,comparison,key,n_runs,avg_stat,avg_p,z_combined,combined_p,sig
+carparts,Soft   vs Plain,soft_vs_plain,15,2.9069017225454745,0.1277185157242132,11.258381960480275,0.0,***
+carparts,Hard   vs Plain,hard_vs_plain,15,8.941639695455278,1.7728366922635055e-11,34.630821628285446,0.0,***
+carparts,Hybrid vs Plain,hybrid_vs_plain,15,2.9069017225454745,0.1277185157242132,11.258381960480275,0.0,***
+carparts,Soft   vs Hybrid  [coupling ablation],soft_vs_hybrid,15,0.0,1.0,0.0,1.0,(ns)
+carparts,Soft   vs Hard    [coupling ablation],soft_vs_hard,15,-8.18288996858764,3.729291570192158e-05,-31.692196572187658,0.0,***
