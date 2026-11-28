@@ -1083,6 +1083,37 @@ def aggregated_aci(q10_raw, q90_raw, y_true, gate,
     return q10_adj, q90_adj
 
 
+def additive_aci_positive(q10_in, q90_in, y_true,
+                          alpha: float = 0.20,
+                          gamma: float = 0.02,
+                          warmup: int = 5):
+    """ACI with an additive score, updated only on positive-demand rows.
+
+    Rows are processed in the order given (the same order as the existing ACI).
+    The current shift Q is applied to every row, as in the existing ACI. After
+    the row is forecast, its demand is revealed; only rows with y > 0 update the
+    score list and the adaptive level alpha_t.
+    """
+    n = len(y_true)
+    lo = np.array(q10_in, dtype=float, copy=True)
+    hi = np.array(q90_in, dtype=float, copy=True)
+    alpha_t = alpha
+    Q = 0.0
+    scores = []
+    for i in range(n):
+        lo[i] = max(0.0, q10_in[i] - Q)
+        hi[i] = q90_in[i] + Q
+        if y_true[i] <= 0:
+            continue
+        scores.append(max(q10_in[i] - y_true[i], y_true[i] - q90_in[i]))
+        err = 0.0 if (lo[i] <= y_true[i] <= hi[i]) else 1.0
+        alpha_t = float(np.clip(alpha_t + gamma * (alpha - err), 0.01, 0.99))
+        if len(scores) >= warmup:
+            level = min(1.0, np.ceil((len(scores) + 1) * (1 - alpha_t)) / len(scores))
+            Q = max(0.0, float(np.quantile(scores, level)))
+    return lo, hi, {"final_alpha_t": alpha_t, "final_Q": Q, "n_updates": len(scores)}
+
+
 # ============================================================================
 # 9. PLAIN ENSEMBLE BASELINE & LGBM QUANTILE REGRESSOR
 # ============================================================================
@@ -1605,6 +1636,18 @@ def run_single_split(train_inner, val_df, test_df, train_full, processed_df,
             key = f"{bb.lower()}_pooladd_{'all' if tag == 'all days' else 'pos'}"
             pool[key] = (lo_a, q50_t, hi_a, float(Qd.get(0.0, float("nan"))))
 
+    # --- Rev6: additive ACI updated on positive-demand days ---
+    aci_pos = {}
+    for bb, pt in (("Hybrid", point_hybrid), ("Soft", point_soft)):
+        lo0, q50_t, hi0, _ = pool[f"{bb.lower()}_pooladd_pos"]
+        lo_r, hi_r, info = additive_aci_positive(
+            lo0, hi0, y_true, alpha=alpha_target, gamma=CONFIG["aci_gamma"])
+        results[f"H-LGBM-TAN {bb} + Additive ACI (positive days)"] = _prob_entry(
+            pt, lo_r, q50_t, hi_r, gate_theta,
+            extra={"Qn": info["final_Q"], "final_alpha_t": info["final_alpha_t"],
+                   "n_updates": info["n_updates"]})
+        aci_pos[f"{bb.lower()}_addaci_pos"] = (lo_r, q50_t, hi_r, info)
+
     t_calib = time.perf_counter() - _t_cqr_start
     _cpu_rss_mb = _psutil.Process().memory_info().rss / 1024**2
     n_test = len(y_true)
@@ -1678,6 +1721,9 @@ def run_single_split(train_inner, val_df, test_df, train_full, processed_df,
         **{f"q10_{k}": v[0] for k, v in pool.items()},
         **{f"q50_{k}": v[1] for k, v in pool.items()},
         **{f"q90_{k}": v[2] for k, v in pool.items()},
+        **{f"q10_{k}": v[0] for k, v in aci_pos.items()},
+        **{f"q50_{k}": v[1] for k, v in aci_pos.items()},
+        **{f"q90_{k}": v[2] for k, v in aci_pos.items()},
     })
     pred_path = pred_dir / f"{dataset}_o{origin_idx}_s{seed}.csv.gz"
     pred_df.to_csv(pred_path, index=False, compression="gzip")
@@ -1701,6 +1747,9 @@ def run_single_split(train_inner, val_df, test_df, train_full, processed_df,
         "Qn_mondrian_soft_g0": float(Qn_mon_soft.get(0.0, float("nan"))),
         "Qn_mondrian_soft_g1": float(Qn_mon_soft.get(1.0, float("nan"))),
         **{f"Qn_{k}": v[3] for k, v in pool.items()},
+        **{f"{k}_final_Q": float(v[3]["final_Q"]) for k, v in aci_pos.items()},
+        **{f"{k}_final_alpha_t": float(v[3]["final_alpha_t"]) for k, v in aci_pos.items()},
+        **{f"{k}_n_updates": int(v[3]["n_updates"]) for k, v in aci_pos.items()},
         "val_occ_cov_raw": float(cal_occ_coverage_raw) if not np.isnan(cal_occ_coverage_raw) else None,
         "val_missed_frac": float(miss_frac),
         "test_missed_frac": float(test_miss_frac),
@@ -1847,9 +1896,12 @@ def run_full_experiment(dataset: str = "synthetic", **kwargs):
                    "H-LGBM-TAN Hybrid + Pooled additive CQR (positive days)",
                    "H-LGBM-TAN Soft + Pooled additive CQR (all days)",
                    "H-LGBM-TAN Soft + Pooled additive CQR (positive days)",
+                   "H-LGBM-TAN Hybrid + Additive ACI (positive days)",
+                   "H-LGBM-TAN Soft + Additive ACI (positive days)",
                    "H-LGBM-TAN (mixture)"] + [f"H-LGBM-TAN + ACI (g={g})" for g in [0.001, 0.005, 0.01, 0.02, 0.05, 0.10]]
     metrics = ["MASE", "RMSSE", "SPL", "CRPS", "MIS", "MIS_a010", "SPEC", "Cov(all)", "Cov(occ)",
                "Cov(tail)", "Shortfall(tail)", "n_tail", "Qn", "Qn_g0", "Qn_g1",
+               "final_alpha_t", "n_updates",
                "val_occ_cov_raw", "val_missed_frac", "test_missed_frac"]
 
     summary_rows = []
