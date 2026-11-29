@@ -80,3 +80,11 @@ Largest absolute mean differences between `results/rev7/m5_results.csv` and `res
 - `results/rev7/TABLE_CALENDAR_ACI.md`
 - `results/rev7/CHANGELOG_rev7.md`
 - `figures/fig6_timeseries_forecast_rev3.png` and `figures/fig6_timeseries_forecast_rev3.pdf`
+
+## Block bootstrap (Section 6.1)
+- code/block_bootstrap_rev7.py recomputes the Section 6.1 block bootstrap on the
+  calendar-order (rev7) predictions: 5,000 draws resampling series, seeds and
+  calendar blocks (14 days on UCI and M5, 2 months on Car Parts; empty blocks
+  dropped), seed 0. M5 is included for the first time.
+- Output: results/rev7/block_bootstrap_rev7.csv. Earlier bootstrap files used the
+  series-order ACI predictions and are superseded.
