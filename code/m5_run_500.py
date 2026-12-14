@@ -101,7 +101,7 @@ if __name__ == "__main__":
 
     try:
         pipeline.run_full_experiment(dataset="m5", m5_dir="m5_data",
-                                     outdir=str(Path(__file__).resolve().parent.parent / "results" / "rev7"))
+                                     outdir=str(Path(__file__).resolve().parent.parent / "results" / "rev8"))
     except Exception as e:
         import traceback
         print(f"\n[ERROR] Experiment failed: {e}")

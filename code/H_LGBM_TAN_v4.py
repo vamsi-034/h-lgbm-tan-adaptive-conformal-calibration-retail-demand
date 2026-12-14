@@ -57,6 +57,7 @@ CONFIG = {
     "stage2_lr": 1e-3,
     "target_coverage": 0.80,
     "aci_gamma": 0.02,                        # ACI step size
+    "cal_share_of_val": 0.5,                  # rev8: last half of the validation dates = calibration part
 
     "uci_n_series": 200,                      # (up from 50)
     "synthetic_n_series": 25,
@@ -477,6 +478,12 @@ def rolling_origin_splits(df: pd.DataFrame, n_origins: int = 3,
         inner_train_dates = train_dates[:val_split]
         val_dates = train_dates[val_split:]
 
+        # rev8: split validation into a tuning part and a later calibration part
+        n_cal = max(1, int(round(len(val_dates) * CONFIG["cal_share_of_val"])))
+        tune_dates = val_dates[:len(val_dates) - n_cal]
+        cal_dates = val_dates[len(val_dates) - n_cal:]
+        assert len(tune_dates) > 0 and len(cal_dates) > 0, "validation window too short to split"
+
         train_df = df[df["date"].isin(train_dates)].reset_index(drop=True).copy()
         inner_train_df = df[df["date"].isin(inner_train_dates)].reset_index(drop=True).copy()
         val_df = df[df["date"].isin(val_dates)].reset_index(drop=True).copy()
@@ -488,6 +495,8 @@ def rolling_origin_splits(df: pd.DataFrame, n_origins: int = 3,
             "train_full": train_df,
             "train_inner": inner_train_df,
             "val": val_df,
+            "val_tune": df[df["date"].isin(tune_dates)].reset_index(drop=True).copy(),
+            "val_cal": df[df["date"].isin(cal_dates)].reset_index(drop=True).copy(),
             "test": test_df,
             "origin_date": str(unique_dates[origin])[:10],
         })
@@ -679,7 +688,7 @@ class SequenceDataset(Dataset):
     """Fixed-length lookback sequences. Target is log1p(sales[t]).
     Sequences end at t-1 (no leakage of the target into its input)."""
 
-    def __init__(self, df, window: int = WINDOW, only_positive_target: bool = True):
+    def __init__(self, df, window: int = WINDOW, only_positive_target: bool = True, target_dates=None):
         self.samples = []
         df = df.sort_values(["series_id", "date"]).reset_index(drop=True)
         seq_features = get_seq_features(df)
@@ -689,6 +698,8 @@ class SequenceDataset(Dataset):
             sales = g["sales"].values.astype(np.float32)
             for t in range(window, len(g)):
                 target = sales[t]
+                if target_dates is not None and pd.Timestamp(g["date"].iloc[t]) not in target_dates:
+                    continue
                 if only_positive_target and target <= 0:
                     continue
                 seq = vals[t - window:t, :]
@@ -790,7 +801,10 @@ def train_stage2(train_df, val_df=None, seed: int = 42, max_epochs: int = 60,
 
     val_loader = None
     if val_df is not None:
-        val_ds = SequenceDataset(val_df, only_positive_target=True, window=window)
+        hist = pd.concat([train_df, val_df]).sort_values(["series_id", "date"]).reset_index(drop=True)
+        val_ds = SequenceDataset(hist, only_positive_target=True, window=window,
+                                 target_dates=set(pd.to_datetime(val_df["date"]).tolist()))
+        print(f"  [Stage2] val_ds sequences: {len(val_ds)}")
         if len(val_ds) > 0:
             val_loader = DataLoader(val_ds, batch_size=batch_size, shuffle=False)
 
@@ -801,8 +815,10 @@ def train_stage2(train_df, val_df=None, seed: int = 42, max_epochs: int = 60,
     best_val = np.inf
     best_state = None
     epochs_no_improve = 0
+    epochs_run, best_epoch = 0, 0
 
     for epoch in range(max_epochs):
+        epochs_run = epoch + 1
         train_loss = _run_epoch_v4(model, train_loader, opt, device, train=True,
                                     mean_weight=mean_weight)
 
@@ -814,6 +830,7 @@ def train_stage2(train_df, val_df=None, seed: int = 42, max_epochs: int = 60,
                 best_val = val_loss
                 best_state = {k: v.clone() for k, v in model.state_dict().items()}
                 epochs_no_improve = 0
+                best_epoch = epoch + 1
             else:
                 epochs_no_improve += 1
 
@@ -832,6 +849,9 @@ def train_stage2(train_df, val_df=None, seed: int = 42, max_epochs: int = 60,
     if best_state is not None:
         model.load_state_dict(best_state)
 
+    model.epochs_run = int(epochs_run)
+    model.best_epoch = int(best_epoch)
+    model.n_val_seq = int(len(val_ds)) if val_df is not None else 0
     return model
 
 
@@ -1376,11 +1396,28 @@ def fit_stage1_gate(train_inner, val_df, test_df, feature_cols, seed: int):
     return p_val, p_test, theta
 
 
-def run_single_split(train_inner, val_df, test_df, train_full, processed_df,
+def fit_stage1_gate_rev8(train_inner, tune_df, cal_df, test_df, feature_cols, seed: int):
+    """Train Stage 1 on train_inner; Youden threshold on the TUNING part (rev8).
+    Returns occurrence probabilities on the calibration part and the test window."""
+    X_tr_inner = train_inner[feature_cols]
+    y_tr_inner_occ = (train_inner["sales"] > 0).astype(int)
+    occ_model = train_occurrence_classifier(X_tr_inner, y_tr_inner_occ, seed=seed)
+    p_tune = predict_occurrence_prob(occ_model, tune_df[feature_cols])
+    theta = optimize_threshold((tune_df["sales"].values > 0).astype(int), p_tune, method="youden")
+    p_cal = predict_occurrence_prob(occ_model, cal_df[feature_cols])
+    p_test = predict_occurrence_prob(occ_model, test_df[feature_cols])
+    return p_cal, p_test, theta
+
+
+def run_single_split(train_inner, val_df, test_df, train_full, processed_df, tune_df=None,
                      seed: int = 42,
                      test_horizon_days: int = 90,
                      seq_len: int = 28,
                      **kwargs):
+    assert tune_df is not None, "rev8: tune_df (tuning part) is required"
+    tune_df = tune_df.sort_values(by=['series_id', 'date']).reset_index(drop=True)
+    assert tune_df["date"].max() < val_df["date"].min() <= val_df["date"].max() < test_df["date"].min(), \
+        "rev8: expected train_inner < tuning part < calibration part < test"
     
     origin_idx = int(kwargs.get("origin_idx", 0))
     n_origins = int(kwargs.get("n_origins", CONFIG["n_origins"]))
@@ -1433,9 +1470,9 @@ def run_single_split(train_inner, val_df, test_df, train_full, processed_df,
     print("Running baselines...")
     full_hist = processed_df[processed_df["date"] <= test_df["date"].max()]
     
-    croston_alpha = tune_baseline_alpha(train_full, val_df, method="croston")["alpha"]
-    sba_alpha     = tune_baseline_alpha(train_full, val_df, method="sba")["alpha"]
-    tsb_params    = tune_baseline_alpha(train_full, val_df, method="tsb")
+    croston_alpha = tune_baseline_alpha(train_full, tune_df, method="croston")["alpha"]
+    sba_alpha     = tune_baseline_alpha(train_full, tune_df, method="sba")["alpha"]
+    tsb_params    = tune_baseline_alpha(train_full, tune_df, method="tsb")
     
     # generate predictions separately
     croston_preds, _, _ = compute_baseline_predictions(full_hist, test_df, alpha=croston_alpha)
@@ -1466,9 +1503,9 @@ def run_single_split(train_inner, val_df, test_df, train_full, processed_df,
     # --- Stage 1: Tree Ensembles ---
     print("Stage 1: Tree Ensembles...")
     _t_s1_fit_start = time.perf_counter()
-    p_val, p_test, theta = fit_stage1_gate(train_inner, val_df, test_df, feature_cols, seed=seed)
+    p_val, p_test, theta = fit_stage1_gate_rev8(train_inner, tune_df, val_df, test_df, feature_cols, seed=seed)
     lgb_m, xgb_m = train_plain_ensemble(X_tr_inner, y_tr_inner, seed=seed)
-    w = tune_ensemble_weight(lgb_m, xgb_m, X_val, y_val)
+    w = tune_ensemble_weight(lgb_m, xgb_m, tune_df[feature_cols], tune_df["sales"])
     t_stage1_fit = time.perf_counter() - _t_s1_fit_start
 
     _t_s1_pred_start = time.perf_counter()
@@ -1512,7 +1549,7 @@ def run_single_split(train_inner, val_df, test_df, train_full, processed_df,
     _t_tan_fit_start = time.perf_counter()
     stage2_model = train_stage2(
         train_df=train_inner,
-        val_df=val_df,
+        val_df=tune_df,
         seed=seed,
         max_epochs=CONFIG["stage2_max_epochs"],
         patience=CONFIG["stage2_patience"],
@@ -1813,6 +1850,25 @@ def run_single_split(train_inner, val_df, test_df, train_full, processed_df,
     pred_path = pred_dir / f"{dataset}_o{origin_idx}_s{seed}.csv.gz"
     pred_df.to_csv(pred_path, index=False, compression="gzip")
 
+    # rev8: calibration-part forecasts (comment 8) and per-series demand classes
+    cal_dir = out_dir / "calibration"
+    cal_dir.mkdir(parents=True, exist_ok=True)
+    pd.DataFrame({
+        "series_id": val_df["series_id"].values,
+        "date": pd.to_datetime(val_df["date"]).dt.strftime("%Y-%m-%d").values,
+        "y": val_df["sales"].values,
+        "p_hat": p_val,
+        "gate_theta": gate_val,
+        "q10_raw_tan": q_preds_val[:, 0], "q50_raw_tan": q_preds_val[:, 1], "q90_raw_tan": q_preds_val[:, 2],
+        "q10_hybrid": gate_val * q_preds_val[:, 0], "q50_hybrid": gate_val * q_preds_val[:, 1],
+        "q90_hybrid": gate_val * q_preds_val[:, 2],
+        "q10_soft": p_val * q_preds_val[:, 0], "q50_soft": p_val * q_preds_val[:, 1],
+        "q90_soft": p_val * q_preds_val[:, 2],
+    }).to_csv(cal_dir / f"{dataset}_o{origin_idx}_s{seed}.csv.gz", index=False, compression="gzip")
+    st_dir = out_dir / "series_stats"
+    st_dir.mkdir(parents=True, exist_ok=True)
+    classify_demand_syntetos_boylan(train_full).to_csv(st_dir / f"{dataset}_o{origin_idx}.csv", index=False)
+
     S1 = float(np.mean(np.abs(np.diff(y_train_full))))
     S2 = float(np.mean(np.diff(y_train_full) ** 2))
     meta_dict = {
@@ -1821,6 +1877,14 @@ def run_single_split(train_inner, val_df, test_df, train_full, processed_df,
         "seed": int(seed),
         "origin_date": origin_date,
         "n_test": int(n_test),
+        "n_tune_dates": int(tune_df["date"].nunique()),
+        "n_cal_dates": int(val_df["date"].nunique()),
+        "tune_first_date": str(pd.to_datetime(tune_df["date"]).min())[:10],
+        "cal_first_date": str(pd.to_datetime(val_df["date"]).min())[:10],
+        "cal_last_date": str(pd.to_datetime(val_df["date"]).max())[:10],
+        "tan_epochs_run": int(getattr(stage2_model, "epochs_run", -1)),
+        "tan_best_epoch": int(getattr(stage2_model, "best_epoch", -1)),
+        "tan_n_tune_seq": int(getattr(stage2_model, "n_val_seq", -1)),
         "theta": float(theta),
         "w": float(w),
         "S1": S1,
@@ -1928,7 +1992,8 @@ def run_full_experiment(dataset: str = "synthetic", **kwargs):
     print(f"Rolling-origin CV: {len(splits)} origins")
     for i, s in enumerate(splits):
         print(f"  Origin {i+1}: train={len(s['train_full'])}, "
-              f"val={len(s['val'])}, test={len(s['test'])}, "
+              f"val={len(s['val'])} (tune={len(s['val_tune'])}, cal={len(s['val_cal'])}), "
+              f"test={len(s['test'])}, "
               f"date={s['origin_date']}")
     print()
 
@@ -1942,7 +2007,8 @@ def run_full_experiment(dataset: str = "synthetic", **kwargs):
             try:
                 res = run_single_split(
                     train_inner=split["train_inner"],
-                    val_df=split["val"],
+                    val_df=split["val_cal"],
+                    tune_df=split["val_tune"],
                     test_df=split["test"],
                     train_full=split["train_full"],
                     processed_df=processed_df,

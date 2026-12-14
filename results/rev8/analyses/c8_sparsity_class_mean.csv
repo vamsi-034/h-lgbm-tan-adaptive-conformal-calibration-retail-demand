@@ -1,0 +1,37 @@
+dataset,configuration,class,share of positive days,Cov(occ)
+uci,Soft + additive ACI pos.,smooth,0.0,
+uci,Soft + additive ACI pos.,erratic,0.0,
+uci,Soft + additive ACI pos.,intermittent,0.1603989687920764,0.5913789966851771
+uci,Soft + additive ACI pos.,lumpy,0.8396010312079236,0.7747536212755417
+uci,Hybrid + additive ACI pos.,smooth,0.0,
+uci,Hybrid + additive ACI pos.,erratic,0.0,
+uci,Hybrid + additive ACI pos.,intermittent,0.1603989687920764,0.5978705150171916
+uci,Hybrid + additive ACI pos.,lumpy,0.8396010312079236,0.7585792189438313
+uci,Soft + pooled additive CQR pos.,smooth,0.0,
+uci,Soft + pooled additive CQR pos.,erratic,0.0,
+uci,Soft + pooled additive CQR pos.,intermittent,0.1603989687920764,0.3895111921010958
+uci,Soft + pooled additive CQR pos.,lumpy,0.8396010312079236,0.5607926371875249
+carparts,Soft + additive ACI pos.,smooth,0.014882389422346789,0.7795622895622896
+carparts,Soft + additive ACI pos.,erratic,0.0032055442625679065,0.8571428571428571
+carparts,Soft + additive ACI pos.,intermittent,0.8688771563182695,0.8003838517922095
+carparts,Soft + additive ACI pos.,lumpy,0.11303490999681592,0.7975197082354788
+carparts,Hybrid + additive ACI pos.,smooth,0.014882389422346789,0.934983164983165
+carparts,Hybrid + additive ACI pos.,erratic,0.0032055442625679065,0.8714285714285713
+carparts,Hybrid + additive ACI pos.,intermittent,0.8688771563182695,0.8976321734459205
+carparts,Hybrid + additive ACI pos.,lumpy,0.11303490999681592,0.9051967448844211
+carparts,Soft + pooled additive CQR pos.,smooth,0.014882389422346789,0.7773400673400673
+carparts,Soft + pooled additive CQR pos.,erratic,0.0032055442625679065,0.8494505494505494
+carparts,Soft + pooled additive CQR pos.,intermittent,0.8688771563182695,0.7814437069467914
+carparts,Soft + pooled additive CQR pos.,lumpy,0.11303490999681592,0.7748301223740884
+m5,Soft + additive ACI pos.,smooth,0.007440767249473859,0.8021582733812951
+m5,Soft + additive ACI pos.,erratic,0.011211157576396616,0.8243755087148109
+m5,Soft + additive ACI pos.,intermittent,0.733692470708536,0.8089687652946359
+m5,Soft + additive ACI pos.,lumpy,0.24765560446559348,0.8087662907052541
+m5,Hybrid + additive ACI pos.,smooth,0.007440767249473859,0.9106144592522704
+m5,Hybrid + additive ACI pos.,erratic,0.011211157576396616,0.8942709746430031
+m5,Hybrid + additive ACI pos.,intermittent,0.733692470708536,0.9053566542883171
+m5,Hybrid + additive ACI pos.,lumpy,0.24765560446559348,0.8985724967350516
+m5,Soft + pooled additive CQR pos.,smooth,0.007440767249473859,0.8021582733812951
+m5,Soft + pooled additive CQR pos.,erratic,0.011211157576396616,0.8243755087148109
+m5,Soft + pooled additive CQR pos.,intermittent,0.733692470708536,0.8089004437207853
+m5,Soft + pooled additive CQR pos.,lumpy,0.24765560446559348,0.8087499748299074

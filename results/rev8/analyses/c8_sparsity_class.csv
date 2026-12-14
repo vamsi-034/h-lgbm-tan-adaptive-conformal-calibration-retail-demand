@@ -1,0 +1,37 @@
+dataset,configuration,class,share of positive days,Cov(occ)
+uci,Soft + additive ACI pos.,smooth,0.000 ± 0.000,—
+uci,Soft + additive ACI pos.,erratic,0.000 ± 0.000,—
+uci,Soft + additive ACI pos.,intermittent,0.160 ± 0.040,0.591 ± 0.058
+uci,Soft + additive ACI pos.,lumpy,0.840 ± 0.040,0.775 ± 0.016
+uci,Hybrid + additive ACI pos.,smooth,0.000 ± 0.000,—
+uci,Hybrid + additive ACI pos.,erratic,0.000 ± 0.000,—
+uci,Hybrid + additive ACI pos.,intermittent,0.160 ± 0.040,0.598 ± 0.058
+uci,Hybrid + additive ACI pos.,lumpy,0.840 ± 0.040,0.759 ± 0.015
+uci,Soft + pooled additive CQR pos.,smooth,0.000 ± 0.000,—
+uci,Soft + pooled additive CQR pos.,erratic,0.000 ± 0.000,—
+uci,Soft + pooled additive CQR pos.,intermittent,0.160 ± 0.040,0.390 ± 0.102
+uci,Soft + pooled additive CQR pos.,lumpy,0.840 ± 0.040,0.561 ± 0.055
+carparts,Soft + additive ACI pos.,smooth,0.015 ± 0.009,0.780 ± 0.025
+carparts,Soft + additive ACI pos.,erratic,0.003 ± 0.002,0.857 ± 0.143
+carparts,Soft + additive ACI pos.,intermittent,0.869 ± 0.006,0.800 ± 0.015
+carparts,Soft + additive ACI pos.,lumpy,0.113 ± 0.005,0.798 ± 0.023
+carparts,Hybrid + additive ACI pos.,smooth,0.015 ± 0.009,0.935 ± 0.039
+carparts,Hybrid + additive ACI pos.,erratic,0.003 ± 0.002,0.871 ± 0.135
+carparts,Hybrid + additive ACI pos.,intermittent,0.869 ± 0.006,0.898 ± 0.028
+carparts,Hybrid + additive ACI pos.,lumpy,0.113 ± 0.005,0.905 ± 0.046
+carparts,Soft + pooled additive CQR pos.,smooth,0.015 ± 0.009,0.777 ± 0.026
+carparts,Soft + pooled additive CQR pos.,erratic,0.003 ± 0.002,0.849 ± 0.137
+carparts,Soft + pooled additive CQR pos.,intermittent,0.869 ± 0.006,0.781 ± 0.023
+carparts,Soft + pooled additive CQR pos.,lumpy,0.113 ± 0.005,0.775 ± 0.039
+m5,Soft + additive ACI pos.,smooth,0.007 ± 0.008,0.802 ± 0.012
+m5,Soft + additive ACI pos.,erratic,0.011 ± 0.005,0.824 ± 0.028
+m5,Soft + additive ACI pos.,intermittent,0.734 ± 0.011,0.809 ± 0.006
+m5,Soft + additive ACI pos.,lumpy,0.248 ± 0.006,0.809 ± 0.004
+m5,Hybrid + additive ACI pos.,smooth,0.007 ± 0.008,0.911 ± 0.017
+m5,Hybrid + additive ACI pos.,erratic,0.011 ± 0.005,0.894 ± 0.043
+m5,Hybrid + additive ACI pos.,intermittent,0.734 ± 0.011,0.905 ± 0.006
+m5,Hybrid + additive ACI pos.,lumpy,0.248 ± 0.006,0.899 ± 0.008
+m5,Soft + pooled additive CQR pos.,smooth,0.007 ± 0.008,0.802 ± 0.012
+m5,Soft + pooled additive CQR pos.,erratic,0.011 ± 0.005,0.824 ± 0.028
+m5,Soft + pooled additive CQR pos.,intermittent,0.734 ± 0.011,0.809 ± 0.006
+m5,Soft + pooled additive CQR pos.,lumpy,0.248 ± 0.006,0.809 ± 0.004

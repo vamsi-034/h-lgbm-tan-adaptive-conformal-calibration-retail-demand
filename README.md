@@ -232,7 +232,9 @@ python code/generate_figures.py
 python code/plot_ts.py
 ```
 
-- Block bootstrap (Section 6.1): python code/block_bootstrap_rev7.py  ->  results/rev7/block_bootstrap_rev7.csv
+- Block bootstrap (Section 6.1, rev7): `python code/block_bootstrap_rev7.py  ->  results/rev7/block_bootstrap_rev7.csv`
+- Second-round analyses (rev8): `python code/rev8_analyses.py --rev rev8`
+- Block bootstrap (rev8): `python code/block_bootstrap_rev8.py`
 
 ---
 
@@ -244,6 +246,7 @@ python code/plot_ts.py
 - **[results/rev5/CHANGELOG_rev5.md](results/rev5/CHANGELOG_rev5.md):** Pooled additive CQR controls (all days vs. positive days) on Car Parts and UCI.
 - **[results/rev6/CHANGELOG_rev6.md](results/rev6/CHANGELOG_rev6.md):** Additive ACI updated on positive-demand days on UCI and Car Parts.
 - **[results/rev7/CHANGELOG_rev7.md](results/rev7/CHANGELOG_rev7.md):** Re-ran all ACI variants in strict ascending calendar order (no look-ahead) across UCI, Car Parts, and M5 (500 series); regenerated Fig. 3; added Section 6.1 block bootstrap (`code/block_bootstrap_rev7.py`).
+- **[results/rev8/CHANGELOG_rev8.md](results/rev8/CHANGELOG_rev8.md):** Split validation chronologically into tuning and calibration halves (`cal_share_of_val = 0.5`), added `rev8` calibration/series-stats exports, second-round analyses (`c4`, `c6`, `c8`, `c9`, `c13`), `rev8` Section 6.1 block bootstrap (`code/block_bootstrap_rev8.py`), and regenerated Fig. 3.
 
 ---
 

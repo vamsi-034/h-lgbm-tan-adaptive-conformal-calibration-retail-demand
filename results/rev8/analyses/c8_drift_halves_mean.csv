@@ -1,0 +1,19 @@
+dataset,configuration,part,Cov(occ)
+uci,Soft + additive ACI pos.,first half of test window,0.8048493366277412
+uci,Soft + additive ACI pos.,second half of test window,0.7059221570858522
+uci,Hybrid + additive ACI pos.,first half of test window,0.8130543985590614
+uci,Hybrid + additive ACI pos.,second half of test window,0.677330271132702
+uci,Soft + pooled additive CQR pos.,first half of test window,0.7817885635918197
+uci,Soft + pooled additive CQR pos.,second half of test window,0.3462071501336305
+carparts,Soft + additive ACI pos.,first half of test window,0.79917100239635
+carparts,Soft + additive ACI pos.,second half of test window,0.8017126180836915
+carparts,Hybrid + additive ACI pos.,first half of test window,0.8848469510252478
+carparts,Hybrid + additive ACI pos.,second half of test window,0.9144445915322552
+carparts,Soft + pooled additive CQR pos.,first half of test window,0.7811686149195215
+carparts,Soft + pooled additive CQR pos.,second half of test window,0.781599835993227
+m5,Soft + additive ACI pos.,first half of test window,0.8131245547888919
+m5,Soft + additive ACI pos.,second half of test window,0.8050635148786889
+m5,Hybrid + additive ACI pos.,first half of test window,0.9049732776457107
+m5,Hybrid + additive ACI pos.,second half of test window,0.9018327018935808
+m5,Soft + pooled additive CQR pos.,first half of test window,0.8130141161228229
+m5,Soft + pooled additive CQR pos.,second half of test window,0.8050635148786889
